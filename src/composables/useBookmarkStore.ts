@@ -1,0 +1,429 @@
+import { computed, ref, watch } from 'vue';
+import { INITIAL_BOOKMARKS, INITIAL_CATEGORIES, INITIAL_USER } from '@/data/initialData';
+import type {
+  ActiveView,
+  AnalyzeBookmarkResponse,
+  Bookmark,
+  Category,
+  InputMode,
+  SubCategory,
+  UserProfile,
+} from '@/types/bookmark';
+
+const STORAGE_KEYS = {
+  bookmarks: 'bookmarkai_v1_bookmarks',
+  categories: 'bookmarkai_v1_categories',
+  user: 'bookmarkai_v1_user',
+};
+
+function loadBookmarksFromStorage(): Bookmark[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.bookmarks);
+    if (!raw) return INITIAL_BOOKMARKS;
+    const parsed = JSON.parse(raw) as Array<Partial<Bookmark>>;
+    return parsed.map((b, idx) => ({
+      id: b.id ?? `bm-${idx}`,
+      url: b.url ?? 'https://example.com',
+      domain: b.domain ?? 'example.com',
+      title: b.title ?? '제목 없음',
+      description: b.description ?? '',
+      categoryId: b.categoryId ?? 'cat-dev',
+      subCategoryId: b.subCategoryId,
+      rating: typeof b.rating === 'number' && b.rating >= 1 && b.rating <= 5 ? b.rating : 4,
+      isFavorite: Boolean(b.isFavorite),
+      thumbnailCaption: b.thumbnailCaption ?? 'Smart Bookmark',
+      accentHex: b.accentHex ?? '#4F46E5',
+      ogImage: b.ogImage,
+      createdAt: b.createdAt ?? new Date().toISOString(),
+    }));
+  } catch {
+    return INITIAL_BOOKMARKS;
+  }
+}
+
+function loadCategoriesFromStorage(): Category[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.categories);
+    if (!raw) return INITIAL_CATEGORIES;
+    const parsed = JSON.parse(raw) as Array<Partial<Category>>;
+    return parsed.map((c, idx) => {
+      const seedMatch = INITIAL_CATEGORIES.find((ic) => ic.id === c.id || ic.name === c.name);
+      return {
+        id: c.id ?? `cat-${idx}`,
+        name: c.name ?? '기타',
+        color: c.color ?? '#6366F1',
+        description: c.description ?? '',
+        subCategories: Array.isArray(c.subCategories)
+          ? c.subCategories
+          : seedMatch?.subCategories ?? [{ id: `sub-${idx}-1`, name: '일반' }],
+        isDefault: c.isDefault,
+      };
+    });
+  } catch {
+    return INITIAL_CATEGORIES;
+  }
+}
+
+function loadUserFromStorage(): UserProfile {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.user);
+    if (!raw) return INITIAL_USER;
+    return JSON.parse(raw) as UserProfile;
+  } catch {
+    return INITIAL_USER;
+  }
+}
+
+const bookmarks = ref<Bookmark[]>(loadBookmarksFromStorage());
+const categories = ref<Category[]>(loadCategoriesFromStorage());
+const user = ref<UserProfile>(loadUserFromStorage());
+
+const activeView = ref<ActiveView>('home');
+const selectedCategoryId = ref<string>('all');
+const inputMode = ref<InputMode>('add');
+const searchQuery = ref<string>('');
+const isAnalyzing = ref<boolean>(false);
+const analysisError = ref<string>('');
+const lastCreatedBookmark = ref<Bookmark | null>(null);
+
+watch(
+  bookmarks,
+  (val) => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(val));
+    } catch {
+      // ignore storage quota errors
+    }
+  },
+  { deep: true },
+);
+
+watch(
+  categories,
+  (val) => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(val));
+    } catch {
+      // ignore storage quota errors
+    }
+  },
+  { deep: true },
+);
+
+watch(
+  user,
+  (val) => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(val));
+    } catch {
+      // ignore storage quota errors
+    }
+  },
+  { deep: true },
+);
+
+export function validateBookmarkUrl(raw: string): { valid: boolean; normalized?: string; error?: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: false, error: '북마크할 웹사이트 URL을 입력해주세요.' };
+  }
+
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { valid: false, error: 'http:// 또는 https:// 주소만 등록할 수 있습니다.' };
+    }
+    if (!parsed.hostname.includes('.') || parsed.hostname.startsWith('.') || parsed.hostname.endsWith('.')) {
+      return { valid: false, error: '올바른 도메인 주소를 입력해주세요 (예: https://linear.app).' };
+    }
+    return { valid: true, normalized: parsed.toString() };
+  } catch {
+    return { valid: false, error: '올바른 URL 형식을 입력해주세요 (예: https://linear.app).' };
+  }
+}
+
+export function useBookmarkStore() {
+  const categoryMap = computed(() => {
+    const map = new Map<string, Category>();
+    for (const cat of categories.value) {
+      map.set(cat.id, cat);
+    }
+    return map;
+  });
+
+  const categoryCounts = computed(() => {
+    const counts: Record<string, number> = {};
+    for (const cat of categories.value) {
+      counts[cat.id] = 0;
+    }
+    for (const bm of bookmarks.value) {
+      counts[bm.categoryId] = (counts[bm.categoryId] ?? 0) + 1;
+    }
+    return counts;
+  });
+
+  const favoriteBookmarks = computed(() => {
+    return bookmarks.value.filter((b) => b.isFavorite);
+  });
+
+  const homeSearchResults = computed(() => {
+    const q = searchQuery.value.trim().toLowerCase();
+    if (!q) return [];
+    return bookmarks.value.filter((b) => {
+      const cat = categoryMap.value.get(b.categoryId);
+      const catName = cat?.name.toLowerCase() ?? '';
+      const subName = cat?.subCategories.find((s) => s.id === b.subCategoryId)?.name.toLowerCase() ?? '';
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.description.toLowerCase().includes(q) ||
+        b.domain.toLowerCase().includes(q) ||
+        b.url.toLowerCase().includes(q) ||
+        catName.includes(q) ||
+        subName.includes(q)
+      );
+    });
+  });
+
+  function getCategory(categoryId: string): Category | undefined {
+    return categoryMap.value.get(categoryId);
+  }
+
+  function getSubCategory(categoryId: string, subCategoryId?: string): SubCategory | undefined {
+    if (!subCategoryId) return undefined;
+    return categoryMap.value.get(categoryId)?.subCategories.find((s) => s.id === subCategoryId);
+  }
+
+  function navigateTo(view: ActiveView, categoryId?: string) {
+    activeView.value = view;
+    if (categoryId !== undefined) {
+      selectedCategoryId.value = categoryId;
+    }
+  }
+
+  function openCategoryBookmarks(categoryId: string) {
+    selectedCategoryId.value = categoryId;
+    activeView.value = 'bookmarks';
+  }
+
+  async function analyzeUrlDraft(normalizedUrl: string): Promise<AnalyzeBookmarkResponse | null> {
+    analysisError.value = '';
+    isAnalyzing.value = true;
+    try {
+      const response = await fetch('/api/bookmarks/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: normalizedUrl,
+          categories: categories.value.map((c) => ({
+            name: c.name,
+            subCategories: c.subCategories.map((s) => s.name),
+          })),
+        }),
+      });
+
+      const payload = (await response.json()) as AnalyzeBookmarkResponse & { error?: string };
+      if (!response.ok) {
+        analysisError.value = payload.error ?? 'URL 분석 중 오류가 발생했습니다.';
+        return null;
+      }
+
+      return payload;
+    } catch {
+      analysisError.value = '서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요.';
+      return null;
+    } finally {
+      isAnalyzing.value = false;
+    }
+  }
+
+  function saveNewBookmark(draft: {
+    url: string;
+    domain: string;
+    title: string;
+    description: string;
+    categoryId: string;
+    subCategoryId?: string;
+    rating: number;
+    thumbnailCaption: string;
+    accentHex: string;
+    ogImage?: string;
+  }): Bookmark {
+    const created: Bookmark = {
+      id: `bm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      url: draft.url,
+      domain: draft.domain,
+      title: draft.title.trim() || draft.domain,
+      description: draft.description.trim() || `${draft.domain} 스마트 북마크`,
+      categoryId: draft.categoryId,
+      subCategoryId: draft.subCategoryId,
+      rating: draft.rating,
+      isFavorite: draft.rating >= 5,
+      thumbnailCaption: draft.thumbnailCaption || draft.domain,
+      accentHex: draft.accentHex || '#4F46E5',
+      ogImage: draft.ogImage,
+      createdAt: new Date().toISOString(),
+    };
+
+    bookmarks.value.unshift(created);
+    lastCreatedBookmark.value = created;
+    return created;
+  }
+
+  function toggleFavorite(id: string) {
+    const target = bookmarks.value.find((b) => b.id === id);
+    if (target) {
+      target.isFavorite = !target.isFavorite;
+    }
+  }
+
+  function updateBookmark(
+    id: string,
+    patch: Partial<
+      Pick<Bookmark, 'title' | 'description' | 'categoryId' | 'subCategoryId' | 'rating' | 'isFavorite'>
+    >,
+  ) {
+    const idx = bookmarks.value.findIndex((b) => b.id === id);
+    if (idx !== -1) {
+      bookmarks.value[idx] = { ...bookmarks.value[idx], ...patch };
+    }
+  }
+
+  function deleteBookmark(id: string) {
+    bookmarks.value = bookmarks.value.filter((b) => b.id !== id);
+    if (lastCreatedBookmark.value?.id === id) {
+      lastCreatedBookmark.value = null;
+    }
+  }
+
+  function addCategory(name: string, color: string, description = ''): Category | null {
+    const clean = name.trim();
+    if (!clean) return null;
+    if (categories.value.some((c) => c.name.toLowerCase() === clean.toLowerCase())) {
+      return null;
+    }
+    const created: Category = {
+      id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      name: clean,
+      color,
+      description: description.trim() || `${clean} 관련 스마트 북마크`,
+      subCategories: [{ id: `sub-${Date.now()}-1`, name: '일반' }],
+      isDefault: false,
+    };
+    categories.value.push(created);
+    return created;
+  }
+
+  function addSubCategory(categoryId: string, name: string): SubCategory | null {
+    const clean = name.trim();
+    if (!clean) return null;
+    const cat = categories.value.find((c) => c.id === categoryId);
+    if (!cat) return null;
+    const existing = cat.subCategories.find((s) => s.name.toLowerCase() === clean.toLowerCase());
+    if (existing) return existing;
+
+    const created: SubCategory = {
+      id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      name: clean,
+    };
+    cat.subCategories.push(created);
+    return created;
+  }
+
+  function ensureSubCategory(categoryId: string, subCategoryName: string): SubCategory | undefined {
+    const clean = subCategoryName.trim();
+    if (!clean) return undefined;
+    return addSubCategory(categoryId, clean) ?? undefined;
+  }
+
+  function updateCategory(id: string, patch: Partial<Pick<Category, 'name' | 'color' | 'description'>>) {
+    const idx = categories.value.findIndex((c) => c.id === id);
+    if (idx !== -1) {
+      categories.value[idx] = { ...categories.value[idx], ...patch };
+    }
+  }
+
+  function deleteCategory(id: string): boolean {
+    if (categories.value.length <= 1) return false;
+    const fallback = categories.value.find((c) => c.id !== id);
+    if (!fallback) return false;
+
+    bookmarks.value = bookmarks.value.map((bm) =>
+      bm.categoryId === id
+        ? { ...bm, categoryId: fallback.id, subCategoryId: fallback.subCategories[0]?.id }
+        : bm,
+    );
+    categories.value = categories.value.filter((c) => c.id !== id);
+    if (selectedCategoryId.value === id) {
+      selectedCategoryId.value = 'all';
+    }
+    return true;
+  }
+
+  function loginWithProvider(provider: 'google' | 'github', customName?: string, customEmail?: string) {
+    const fallbackName = customName?.trim() || (provider === 'google' ? '김민준' : 'Minjun Dev');
+    user.value = {
+      name: fallbackName,
+      initial: fallbackName.slice(0, 1),
+      email:
+        customEmail?.trim() ||
+        (provider === 'google' ? 'minjun.kim@bookmarkai.kr' : 'minjun@github.com'),
+      provider,
+      isLoggedIn: true,
+    };
+  }
+
+  function logout() {
+    user.value = {
+      name: '게스트',
+      initial: '게',
+      email: '',
+      provider: 'guest',
+      isLoggedIn: false,
+    };
+  }
+
+  function resetDemoData() {
+    bookmarks.value = [...INITIAL_BOOKMARKS];
+    categories.value = INITIAL_CATEGORIES.map((c) => ({
+      ...c,
+      subCategories: [...c.subCategories],
+    }));
+    user.value = { ...INITIAL_USER };
+    lastCreatedBookmark.value = null;
+    selectedCategoryId.value = 'all';
+  }
+
+  return {
+    bookmarks,
+    categories,
+    user,
+    activeView,
+    selectedCategoryId,
+    inputMode,
+    searchQuery,
+    isAnalyzing,
+    analysisError,
+    lastCreatedBookmark,
+    categoryCounts,
+    favoriteBookmarks,
+    homeSearchResults,
+    getCategory,
+    getSubCategory,
+    navigateTo,
+    openCategoryBookmarks,
+    analyzeUrlDraft,
+    saveNewBookmark,
+    toggleFavorite,
+    updateBookmark,
+    deleteBookmark,
+    addCategory,
+    addSubCategory,
+    ensureSubCategory,
+    updateCategory,
+    deleteCategory,
+    loginWithProvider,
+    logout,
+    resetDemoData,
+  };
+}
