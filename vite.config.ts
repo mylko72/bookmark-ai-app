@@ -1,8 +1,8 @@
-import tailwindcss from '@tailwindcss/vite';
-import vue from '@vitejs/plugin-vue';
-import fs from 'fs';
-import path from 'path';
-import {defineConfig} from 'vite';
+import tailwindcss from "@tailwindcss/vite";
+import vue from "@vitejs/plugin-vue";
+import fs from "fs";
+import path from "path";
+import { defineConfig } from "vite";
 
 export default defineConfig(() => {
   return {
@@ -10,32 +10,32 @@ export default defineConfig(() => {
       vue(),
       tailwindcss(),
       {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
+        name: "copy-unbundled-src-assets",
+        apply: "build",
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, "dist");
+          const srcAssets = path.resolve(import.meta.dirname, "src/assets");
+          const distAssets = path.resolve(distDir, "src/assets");
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
     ],
     optimizeDeps: {
-      include: ['vue', 'lucide-vue-next', 'reka-ui'],
+      include: ["vue", "lucide-vue-next", "reka-ui"],
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, 'src'),
+        "@": path.resolve(import.meta.dirname, "src"),
       },
     },
     server: {
-      hmr: process.env.DISABLE_HMR !== 'true',
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      hmr: process.env.DISABLE_HMR !== "true",
+      watch: process.env.DISABLE_HMR === "true" ? null : {},
     },
   };
 });
