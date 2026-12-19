@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
-import { ChevronDown, LogIn, LogOut, RotateCcw, UserCheck } from 'lucide-vue-next';
+import { ChevronDown, LogOut, RotateCcw, UserCheck } from 'lucide-vue-next';
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from 'reka-ui';
 import DropdownMenu from '@/components/ui/dropdown-menu/DropdownMenu.vue';
 import { useAuth } from '@/composables/useAuth';
@@ -20,6 +20,10 @@ const { user: supabaseUser, loading, signInWithGoogle, signOut, initAuth } = use
 
 onMounted(() => {
   void initAuth();
+});
+
+const isLogged = computed(() => {
+  return supabaseUser.value !== null || props.user.isLoggedIn;
 });
 
 const displayName = computed(() => {
@@ -54,8 +58,10 @@ async function handleGoogleLogin() {
   await signInWithGoogle();
 }
 
-async function handleSupabaseLogout() {
-  await signOut();
+async function handleLogout() {
+  if (supabaseUser.value) {
+    await signOut();
+  }
   emit('logout');
 }
 </script>
@@ -74,8 +80,8 @@ async function handleSupabaseLogout() {
 
     <!-- User Profile / Google Login Trigger -->
     <div class="flex items-center gap-2 shrink-0">
-      <!-- Supabase or Local Logged In State -->
-      <DropdownMenu v-if="supabaseUser || props.user.isLoggedIn" align="end">
+      <!-- Logged In State (Supabase User or Local Profile) -->
+      <DropdownMenu v-if="isLogged" align="end">
         <template #trigger>
           <button
             type="button"
@@ -127,7 +133,7 @@ async function handleSupabaseLogout() {
 
         <DropdownMenuItem
           class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-red-600 outline-none hover:bg-red-50 focus:bg-red-50 cursor-pointer"
-          @select="supabaseUser ? handleSupabaseLogout() : emit('logout')"
+          @select="handleLogout"
         >
           <LogOut class="h-3.5 w-3.5" />
           <span>로그아웃</span>

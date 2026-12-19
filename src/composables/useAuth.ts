@@ -43,7 +43,7 @@ export function useAuth() {
   async function signInWithGoogle() {
     error.value = null;
     if (!supabase) {
-      error.value = 'Supabase 환경 변수가 설정되지 않았습니다. VITE_SUPABASE_URL과 VITE_SUPABASE_ANON_KEY를 확인해주세요.';
+      error.value = 'Supabase 환경 변수가 설정되지 않았습니다.';
       return;
     }
 
