@@ -8,7 +8,7 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui';
-import { ChevronDown, Loader2, Plus, Sparkles, Star, X } from 'lucide-vue-next';
+import { ChevronDown, Loader2, Pin, Plus, Sparkles, Star, X } from 'lucide-vue-next';
 import BrandMark from '@/components/BrandMark.vue';
 import InlineCategoryForm from '@/components/InlineCategoryForm.vue';
 import { useBookmarkStore } from '@/composables/useBookmarkStore';
@@ -39,6 +39,7 @@ const siteTitle = ref('');
 const siteDescription = ref('');
 const rating = ref(4);
 const hoverRating = ref(0);
+const isPinned = ref(false);
 const selectedCategoryId = ref('');
 const selectedSubCategoryId = ref('');
 const isInlineCategoryOpen = ref(false);
@@ -71,6 +72,7 @@ async function runAnalysis() {
     siteTitle.value = parsedDomain.value;
     siteDescription.value = `${parsedDomain.value} 웹사이트 북마크`;
     rating.value = 4;
+    isPinned.value = false;
     const defaultCat = categories.value[0];
     selectedCategoryId.value = defaultCat?.id ?? '';
     selectedSubCategoryId.value = defaultCat?.subCategories[0]?.id ?? '';
@@ -92,6 +94,7 @@ async function runAnalysis() {
   siteTitle.value = result.title;
   siteDescription.value = result.description;
   rating.value = result.rating || 4;
+  isPinned.value = (result.rating || 4) >= 5;
 
   const matchedCat =
     categories.value.find((c) => c.name === result.categoryName) ?? categories.value[0];
@@ -148,6 +151,7 @@ function handleSaveBookmark() {
     categoryId: selectedCategoryId.value,
     subCategoryId: selectedSubCategoryId.value || undefined,
     rating: rating.value,
+    isFavorite: isPinned.value,
     thumbnailCaption: analyzedDraft.value?.thumbnailCaption || parsedDomain.value,
     accentHex: analyzedDraft.value?.accentHex || '#4F46E5',
     ogImage: analyzedDraft.value?.ogImage,
@@ -189,7 +193,7 @@ function handleSaveBookmark() {
           </DialogClose>
         </div>
 
-        <!-- Loading State (within 3s AI Auto-Fill) -->
+        <!-- Loading State -->
         <div v-if="isLoading" class="mt-6 space-y-5 py-4">
           <div class="flex items-center gap-2.5 rounded-2xl border border-indigo-100 bg-[#F5F7FF] px-4 py-3 text-xs font-medium text-[#3B66F5]">
             <Loader2 class="h-4 w-4 animate-spin shrink-0" />
@@ -257,8 +261,38 @@ function handleSaveBookmark() {
             />
           </div>
 
+          <!-- 핀고정 (즐겨찾는 북마크 노출) -->
+          <div class="flex items-center justify-between py-1 border-t border-slate-100 pt-3">
+            <div class="flex items-center gap-2">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <Pin class="h-3.5 w-3.5 rotate-45" />
+              </span>
+              <div>
+                <span class="text-xs font-bold text-slate-800">핀고정 (즐겨찾기)</span>
+                <p class="text-[11px] text-slate-400">메인 화면 '즐겨찾는 북마크'에 고정 노출됩니다.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              :aria-checked="isPinned"
+              :class="[
+                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500/30',
+                isPinned ? 'bg-[#3B66F5]' : 'bg-slate-200',
+              ]"
+              @click="isPinned = !isPinned"
+            >
+              <span
+                :class="[
+                  'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out',
+                  isPinned ? 'translate-x-5' : 'translate-x-0',
+                ]"
+              />
+            </button>
+          </div>
+
           <!-- 중요도 / 별점 -->
-          <div class="flex items-center justify-between py-1">
+          <div class="flex items-center justify-between py-1 border-t border-slate-100 pt-3">
             <span class="text-xs font-semibold text-slate-500">중요도 / 별점</span>
             <div class="flex items-center gap-3">
               <div class="flex items-center gap-1" role="radiogroup" aria-label="중요도 별점">
@@ -291,7 +325,7 @@ function handleSaveBookmark() {
           </div>
 
           <!-- 카테고리 (대분류 / 소분류 + 인라인 확장) -->
-          <div class="space-y-2.5 pt-1 border-t border-slate-100">
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
             <div class="flex items-center justify-between pt-1">
               <span class="text-xs font-bold text-slate-800">카테고리</span>
               <button

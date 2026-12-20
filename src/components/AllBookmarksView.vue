@@ -241,37 +241,48 @@ function goAddNew() {
               <span aria-hidden="true">/</span>
               <span class="truncate text-slate-500">{{ getSubCategory(bm.categoryId, bm.subCategoryId)?.name }}</span>
             </template>
-            <span aria-hidden="true">·</span>
-            <span class="font-mono-tabular truncate text-slate-400">{{ bm.domain }}</span>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              aria-label="URL 복사"
-              class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              @click="copyBookmarkUrl(bm)"
-            >
-              <Check v-if="copiedId === bm.id" class="h-3.5 w-3.5 text-emerald-600" />
-              <Copy v-else class="h-3.5 w-3.5" />
-            </button>
-            <a
-              :href="bm.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="새 탭에서 열기"
-              class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            >
-              <ExternalLink class="h-3.5 w-3.5" />
-            </a>
-            <button
-              type="button"
-              aria-label="북마크 삭제"
-              class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-              @click="deleteBookmark(bm.id)"
-            >
-              <Trash2 class="h-3.5 w-3.5" />
-            </button>
+            <div class="flex items-center gap-0.5" :title="`중요도 ${bm.rating ?? 4}점`">
+              <Star
+                v-for="s in 5"
+                :key="s"
+                :class="[
+                  'h-3.5 w-3.5',
+                  s <= (bm.rating ?? 4) ? 'fill-[#F4B740] text-[#F4B740]' : 'text-slate-200',
+                ]"
+              />
+            </div>
+
+            <div class="ml-1 flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="URL 복사"
+                class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                @click="copyBookmarkUrl(bm)"
+              >
+                <Check v-if="copiedId === bm.id" class="h-3.5 w-3.5 text-emerald-600" />
+                <Copy v-else class="h-3.5 w-3.5" />
+              </button>
+              <a
+                :href="bm.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="새 탭에서 열기"
+                class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <ExternalLink class="h-3.5 w-3.5" />
+              </a>
+              <button
+                type="button"
+                aria-label="북마크 삭제"
+                class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                @click="deleteBookmark(bm.id)"
+              >
+                <Trash2 class="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       </article>
