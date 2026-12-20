@@ -204,8 +204,11 @@ async function seedUserCategoriesToDb(userId: string): Promise<DbCategoryRow[]> 
   return data as DbCategoryRow[];
 }
 
+let lastSyncedUserId: string | null = null;
+
 async function fetchSupabaseData(userId: string) {
   if (!supabase) return;
+  if (lastSyncedUserId === userId && categories.value.length > 0) return;
   isSyncing.value = true;
   syncError.value = null;
 
@@ -228,6 +231,7 @@ async function fetchSupabaseData(userId: string) {
 
     const bmRows = (bmRes.data ?? []) as DbBookmarkRow[];
     bookmarks.value = bmRows.map(mapDbBookmarkToClient);
+    lastSyncedUserId = userId;
   } catch (err: unknown) {
     syncError.value = err instanceof Error ? err.message : '동기화 중 오류가 발생했습니다.';
   } finally {
@@ -241,6 +245,7 @@ watch(
     if (newAuth) {
       void fetchSupabaseData(newAuth.id);
     } else {
+      lastSyncedUserId = null;
       bookmarks.value = loadBookmarksFromStorage();
       categories.value = loadCategoriesFromStorage();
     }
@@ -398,6 +403,7 @@ export function useBookmarkStore() {
     categoryId: string;
     subCategoryId?: string;
     rating: number;
+    isFavorite?: boolean;
     thumbnailCaption: string;
     accentHex: string;
     ogImage?: string;
@@ -414,7 +420,7 @@ export function useBookmarkStore() {
       categoryId: draft.categoryId,
       subCategoryId: draft.subCategoryId,
       rating: draft.rating,
-      isFavorite: draft.rating >= 5,
+      isFavorite: draft.isFavorite ?? (draft.rating >= 5),
       thumbnailCaption: draft.thumbnailCaption || draft.domain,
       accentHex: draft.accentHex || '#4F46E5',
       ogImage: draft.ogImage,
