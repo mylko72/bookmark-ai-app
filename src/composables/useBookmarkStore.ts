@@ -1,5 +1,7 @@
 import { computed, ref, watch } from 'vue';
 import { INITIAL_BOOKMARKS, INITIAL_CATEGORIES, INITIAL_USER } from '@/data/initialData';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/composables/useAuth';
 import type {
   ActiveView,
   AnalyzeBookmarkResponse,
@@ -84,15 +86,177 @@ const inputMode = ref<InputMode>('add');
 const searchQuery = ref<string>('');
 const isAnalyzing = ref<boolean>(false);
 const analysisError = ref<string>('');
+const isSyncing = ref<boolean>(false);
+const syncError = ref<string | null>(null);
 const lastCreatedBookmark = ref<Bookmark | null>(null);
 
+const { user: authUser } = useAuth();
+
+// DB Row interfaces
+interface DbCategoryRow {
+  id: string;
+  user_id: string;
+  parent_id: string | null;
+  name: string;
+  color: string;
+  description: string;
+  is_default: boolean;
+  created_at: string;
+}
+
+interface DbBookmarkRow {
+  id: string;
+  user_id: string;
+  category_id: string;
+  sub_category_id: string | null;
+  url: string;
+  domain: string;
+  title: string;
+  description: string;
+  rating: number;
+  is_favorite: boolean;
+  thumbnail_caption: string;
+  accent_hex: string;
+  og_image: string | null;
+  created_at: string;
+}
+
+function assembleCategoriesFromRows(rows: DbCategoryRow[]): Category[] {
+  const majorRows = rows.filter((r) => !r.parent_id);
+  const minorRows = rows.filter((r) => r.parent_id);
+
+  return majorRows.map((m) => {
+    const subs = minorRows
+      .filter((sub) => sub.parent_id === m.id)
+      .map((sub) => ({
+        id: sub.id,
+        name: sub.name,
+      }));
+
+    return {
+      id: m.id,
+      name: m.name,
+      color: m.color || '#6366F1',
+      description: m.description || '',
+      subCategories: subs.length > 0 ? subs : [{ id: `sub-${m.id}-1`, name: '일반' }],
+      isDefault: m.is_default,
+    };
+  });
+}
+
+function mapDbBookmarkToClient(b: DbBookmarkRow): Bookmark {
+  return {
+    id: b.id,
+    url: b.url,
+    domain: b.domain,
+    title: b.title,
+    description: b.description || '',
+    categoryId: b.category_id,
+    subCategoryId: b.sub_category_id || undefined,
+    rating: typeof b.rating === 'number' && b.rating >= 1 && b.rating <= 5 ? b.rating : 4,
+    isFavorite: Boolean(b.is_favorite),
+    thumbnailCaption: b.thumbnail_caption || b.domain,
+    accentHex: b.accent_hex || '#4F46E5',
+    ogImage: b.og_image || undefined,
+    createdAt: b.created_at || new Date().toISOString(),
+  };
+}
+
+async function seedUserCategoriesToDb(userId: string): Promise<DbCategoryRow[]> {
+  if (!supabase) return [];
+  const rowsToInsert: Array<Omit<DbCategoryRow, 'created_at'>> = [];
+
+  for (const ic of INITIAL_CATEGORIES) {
+    const majorId = crypto.randomUUID();
+    rowsToInsert.push({
+      id: majorId,
+      user_id: userId,
+      parent_id: null,
+      name: ic.name,
+      color: ic.color,
+      description: ic.description,
+      is_default: Boolean(ic.isDefault),
+    });
+
+    for (const sub of ic.subCategories) {
+      rowsToInsert.push({
+        id: crypto.randomUUID(),
+        user_id: userId,
+        parent_id: majorId,
+        name: sub.name,
+        color: ic.color,
+        description: '',
+        is_default: false,
+      });
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('categories')
+    .insert(rowsToInsert)
+    .select();
+
+  if (error || !data) {
+    console.error('Failed to seed categories:', error);
+    return [];
+  }
+
+  return data as DbCategoryRow[];
+}
+
+async function fetchSupabaseData(userId: string) {
+  if (!supabase) return;
+  isSyncing.value = true;
+  syncError.value = null;
+
+  try {
+    const [catRes, bmRes] = await Promise.all([
+      supabase.from('categories').select('*').eq('user_id', userId),
+      supabase.from('bookmarks').select('*').eq('user_id', userId),
+    ]);
+
+    if (catRes.error) throw catRes.error;
+    if (bmRes.error) throw bmRes.error;
+
+    let catRows = (catRes.data ?? []) as DbCategoryRow[];
+
+    if (catRows.length === 0) {
+      catRows = await seedUserCategoriesToDb(userId);
+    }
+
+    categories.value = assembleCategoriesFromRows(catRows);
+
+    const bmRows = (bmRes.data ?? []) as DbBookmarkRow[];
+    bookmarks.value = bmRows.map(mapDbBookmarkToClient);
+  } catch (err: unknown) {
+    syncError.value = err instanceof Error ? err.message : '동기화 중 오류가 발생했습니다.';
+  } finally {
+    isSyncing.value = false;
+  }
+}
+
+watch(
+  authUser,
+  (newAuth) => {
+    if (newAuth) {
+      void fetchSupabaseData(newAuth.id);
+    } else {
+      bookmarks.value = loadBookmarksFromStorage();
+      categories.value = loadCategoriesFromStorage();
+    }
+  },
+  { immediate: true },
+);
+
+// Local storage persistence ONLY when not logged into Supabase
 watch(
   bookmarks,
   (val) => {
+    if (authUser.value) return;
     try {
       localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(val));
     } catch {
-      // ignore storage quota errors
+      // ignore
     }
   },
   { deep: true },
@@ -101,22 +265,11 @@ watch(
 watch(
   categories,
   (val) => {
+    if (authUser.value) return;
     try {
       localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(val));
     } catch {
-      // ignore storage quota errors
-    }
-  },
-  { deep: true },
-);
-
-watch(
-  user,
-  (val) => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(val));
-    } catch {
-      // ignore storage quota errors
+      // ignore
     }
   },
   { deep: true },
@@ -237,7 +390,7 @@ export function useBookmarkStore() {
     }
   }
 
-  function saveNewBookmark(draft: {
+  async function saveNewBookmark(draft: {
     url: string;
     domain: string;
     title: string;
@@ -248,9 +401,12 @@ export function useBookmarkStore() {
     thumbnailCaption: string;
     accentHex: string;
     ogImage?: string;
-  }): Bookmark {
+  }): Promise<Bookmark> {
+    const userId = authUser.value?.id;
+    const newId = crypto.randomUUID();
+
     const created: Bookmark = {
-      id: `bm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: newId,
       url: draft.url,
       domain: draft.domain,
       title: draft.title.trim() || draft.domain,
@@ -267,54 +423,158 @@ export function useBookmarkStore() {
 
     bookmarks.value.unshift(created);
     lastCreatedBookmark.value = created;
+
+    if (supabase && userId) {
+      const payload = {
+        id: newId,
+        user_id: userId,
+        category_id: draft.categoryId,
+        sub_category_id: draft.subCategoryId || null,
+        url: draft.url,
+        domain: draft.domain,
+        title: created.title,
+        description: created.description,
+        rating: created.rating,
+        is_favorite: created.isFavorite,
+        thumbnail_caption: created.thumbnailCaption,
+        accent_hex: created.accentHex,
+        og_image: created.ogImage || null,
+      };
+
+      const { error } = await supabase.from('bookmarks').insert(payload);
+      if (error) {
+        console.error('Failed to insert bookmark to Supabase:', error);
+      }
+    }
+
     return created;
   }
 
-  function toggleFavorite(id: string) {
+  async function toggleFavorite(id: string) {
     const target = bookmarks.value.find((b) => b.id === id);
-    if (target) {
-      target.isFavorite = !target.isFavorite;
+    if (!target) return;
+    target.isFavorite = !target.isFavorite;
+
+    const userId = authUser.value?.id;
+    if (supabase && userId) {
+      const { error } = await supabase
+        .from('bookmarks')
+        .update({ is_favorite: target.isFavorite })
+        .eq('id', id)
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('Failed to update favorite in Supabase:', error);
+      }
     }
   }
 
-  function updateBookmark(
+  async function updateBookmark(
     id: string,
     patch: Partial<
       Pick<Bookmark, 'title' | 'description' | 'categoryId' | 'subCategoryId' | 'rating' | 'isFavorite'>
     >,
   ) {
     const idx = bookmarks.value.findIndex((b) => b.id === id);
-    if (idx !== -1) {
-      bookmarks.value[idx] = { ...bookmarks.value[idx], ...patch };
+    if (idx === -1) return;
+
+    const updated = { ...bookmarks.value[idx], ...patch };
+    bookmarks.value[idx] = updated;
+
+    const userId = authUser.value?.id;
+    if (supabase && userId) {
+      const dbPatch: Record<string, unknown> = {};
+      if (patch.title !== undefined) dbPatch.title = patch.title;
+      if (patch.description !== undefined) dbPatch.description = patch.description;
+      if (patch.categoryId !== undefined) dbPatch.category_id = patch.categoryId;
+      if (patch.subCategoryId !== undefined) dbPatch.sub_category_id = patch.subCategoryId || null;
+      if (patch.rating !== undefined) dbPatch.rating = patch.rating;
+      if (patch.isFavorite !== undefined) dbPatch.is_favorite = patch.isFavorite;
+
+      const { error } = await supabase
+        .from('bookmarks')
+        .update(dbPatch)
+        .eq('id', id)
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('Failed to update bookmark in Supabase:', error);
+      }
     }
   }
 
-  function deleteBookmark(id: string) {
+  async function deleteBookmark(id: string) {
     bookmarks.value = bookmarks.value.filter((b) => b.id !== id);
     if (lastCreatedBookmark.value?.id === id) {
       lastCreatedBookmark.value = null;
     }
+
+    const userId = authUser.value?.id;
+    if (supabase && userId) {
+      const { error } = await supabase
+        .from('bookmarks')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('Failed to delete bookmark from Supabase:', error);
+      }
+    }
   }
 
-  function addCategory(name: string, color: string, description = ''): Category | null {
+  async function addCategory(name: string, color: string, description = ''): Promise<Category | null> {
     const clean = name.trim();
     if (!clean) return null;
     if (categories.value.some((c) => c.name.toLowerCase() === clean.toLowerCase())) {
       return null;
     }
+
+    const userId = authUser.value?.id;
+    const catId = crypto.randomUUID();
+    const defaultSubId = crypto.randomUUID();
+
     const created: Category = {
-      id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: catId,
       name: clean,
       color,
       description: description.trim() || `${clean} 관련 스마트 북마크`,
-      subCategories: [{ id: `sub-${Date.now()}-1`, name: '일반' }],
+      subCategories: [{ id: defaultSubId, name: '일반' }],
       isDefault: false,
     };
     categories.value.push(created);
+
+    if (supabase && userId) {
+      const { error } = await supabase.from('categories').insert([
+        {
+          id: catId,
+          user_id: userId,
+          parent_id: null,
+          name: clean,
+          color,
+          description: created.description,
+          is_default: false,
+        },
+        {
+          id: defaultSubId,
+          user_id: userId,
+          parent_id: catId,
+          name: '일반',
+          color,
+          description: '',
+          is_default: false,
+        },
+      ]);
+
+      if (error) {
+        console.error('Failed to add category to Supabase:', error);
+      }
+    }
+
     return created;
   }
 
-  function addSubCategory(categoryId: string, name: string): SubCategory | null {
+  async function addSubCategory(categoryId: string, name: string): Promise<SubCategory | null> {
     const clean = name.trim();
     if (!clean) return null;
     const cat = categories.value.find((c) => c.id === categoryId);
@@ -322,32 +582,95 @@ export function useBookmarkStore() {
     const existing = cat.subCategories.find((s) => s.name.toLowerCase() === clean.toLowerCase());
     if (existing) return existing;
 
+    const userId = authUser.value?.id;
+    const subId = crypto.randomUUID();
     const created: SubCategory = {
-      id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      id: subId,
       name: clean,
     };
     cat.subCategories.push(created);
+
+    if (supabase && userId) {
+      const { error } = await supabase.from('categories').insert({
+        id: subId,
+        user_id: userId,
+        parent_id: categoryId,
+        name: clean,
+        color: cat.color,
+        description: '',
+        is_default: false,
+      });
+
+      if (error) {
+        console.error('Failed to add subcategory to Supabase:', error);
+      }
+    }
+
     return created;
   }
 
   function ensureSubCategory(categoryId: string, subCategoryName: string): SubCategory | undefined {
     const clean = subCategoryName.trim();
     if (!clean) return undefined;
-    return addSubCategory(categoryId, clean) ?? undefined;
+    const cat = categories.value.find((c) => c.id === categoryId);
+    if (!cat) return undefined;
+    const found = cat.subCategories.find((s) => s.name.toLowerCase() === clean.toLowerCase());
+    if (found) return found;
+
+    // synchronous fallback creation
+    const subId = crypto.randomUUID();
+    const created: SubCategory = { id: subId, name: clean };
+    cat.subCategories.push(created);
+
+    const userId = authUser.value?.id;
+    if (supabase && userId) {
+      void supabase.from('categories').insert({
+        id: subId,
+        user_id: userId,
+        parent_id: categoryId,
+        name: clean,
+        color: cat.color,
+        description: '',
+        is_default: false,
+      });
+    }
+
+    return created;
   }
 
-  function updateCategory(id: string, patch: Partial<Pick<Category, 'name' | 'color' | 'description'>>) {
+  async function updateCategory(id: string, patch: Partial<Pick<Category, 'name' | 'color' | 'description'>>) {
     const idx = categories.value.findIndex((c) => c.id === id);
-    if (idx !== -1) {
-      categories.value[idx] = { ...categories.value[idx], ...patch };
+    if (idx === -1) return;
+
+    categories.value[idx] = { ...categories.value[idx], ...patch };
+
+    const userId = authUser.value?.id;
+    if (supabase && userId) {
+      const dbPatch: Record<string, unknown> = {};
+      if (patch.name !== undefined) dbPatch.name = patch.name;
+      if (patch.color !== undefined) dbPatch.color = patch.color;
+      if (patch.description !== undefined) dbPatch.description = patch.description;
+
+      const { error } = await supabase
+        .from('categories')
+        .update(dbPatch)
+        .eq('id', id)
+        .eq('user_id', userId);
+
+      if (error) {
+        console.error('Failed to update category in Supabase:', error);
+      }
     }
   }
 
-  function deleteCategory(id: string): boolean {
+  async function deleteCategory(id: string): Promise<boolean> {
     if (categories.value.length <= 1) return false;
     const fallback = categories.value.find((c) => c.id !== id);
     if (!fallback) return false;
 
+    const userId = authUser.value?.id;
+
+    // Reassign bookmarks locally
     bookmarks.value = bookmarks.value.map((bm) =>
       bm.categoryId === id
         ? { ...bm, categoryId: fallback.id, subCategoryId: fallback.subCategories[0]?.id }
@@ -357,6 +680,26 @@ export function useBookmarkStore() {
     if (selectedCategoryId.value === id) {
       selectedCategoryId.value = 'all';
     }
+
+    if (supabase && userId) {
+      // Update affected bookmarks in DB
+      await supabase
+        .from('bookmarks')
+        .update({
+          category_id: fallback.id,
+          sub_category_id: fallback.subCategories[0]?.id || null,
+        })
+        .eq('category_id', id)
+        .eq('user_id', userId);
+
+      // Delete subcategories and category from DB
+      await supabase
+        .from('categories')
+        .delete()
+        .or(`id.eq.${id},parent_id.eq.${id}`)
+        .eq('user_id', userId);
+    }
+
     return true;
   }
 
@@ -404,6 +747,8 @@ export function useBookmarkStore() {
     searchQuery,
     isAnalyzing,
     analysisError,
+    isSyncing,
+    syncError,
     lastCreatedBookmark,
     categoryCounts,
     favoriteBookmarks,
