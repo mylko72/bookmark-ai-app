@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Link2,
   Loader2,
+  Pin,
   Plus,
   Search,
   SendHorizontal,
@@ -288,16 +289,16 @@ function clearCurrentInput() {
             </h3>
             <button
               type="button"
-              :aria-label="lastCreatedBookmark.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'"
-              class="shrink-0 rounded-md p-1 hover:bg-slate-100 cursor-pointer"
+              :aria-label="lastCreatedBookmark.isFavorite ? '핀고정 해제' : '핀고정 설정'"
+              :class="[
+                'shrink-0 rounded-lg p-1.5 transition-colors cursor-pointer',
+                lastCreatedBookmark.isFavorite
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700',
+              ]"
               @click="toggleFavorite(lastCreatedBookmark.id)"
             >
-              <Star
-                :class="[
-                  'h-4 w-4',
-                  lastCreatedBookmark.isFavorite ? 'fill-amber-400 text-amber-500' : 'text-slate-400',
-                ]"
-              />
+              <Pin class="h-4 w-4 rotate-45" />
             </button>
           </div>
           <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">

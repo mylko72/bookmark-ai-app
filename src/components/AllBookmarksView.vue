@@ -6,6 +6,7 @@ import {
   ExternalLink,
   LayoutGrid,
   List,
+  Pin,
   Plus,
   Search,
   Star,
@@ -215,13 +216,16 @@ function goAddNew() {
 
             <button
               type="button"
-              :aria-label="bm.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'"
-              class="shrink-0 rounded-md p-1 hover:bg-slate-100 cursor-pointer"
+              :aria-label="bm.isFavorite ? '핀고정 해제' : '핀고정 설정'"
+              :class="[
+                'shrink-0 rounded-lg p-1.5 transition-colors cursor-pointer',
+                bm.isFavorite
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700',
+              ]"
               @click="toggleFavorite(bm.id)"
             >
-              <Star
-                :class="['h-4 w-4', bm.isFavorite ? 'fill-amber-400 text-amber-500' : 'text-slate-300 hover:text-slate-500']"
-              />
+              <Pin class="h-4 w-4 rotate-45" />
             </button>
           </div>
 
