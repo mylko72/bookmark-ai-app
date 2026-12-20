@@ -6,6 +6,7 @@ import HomeWorkspace from '@/components/HomeWorkspace.vue';
 import AllBookmarksView from '@/components/AllBookmarksView.vue';
 import CategoriesView from '@/components/CategoriesView.vue';
 import BookmarkCreateModal from '@/components/BookmarkCreateModal.vue';
+import LoginRequiredModal from '@/components/LoginRequiredModal.vue';
 import BookmarkDetailDialog from '@/components/BookmarkDetailDialog.vue';
 import AuthDialog from '@/components/AuthDialog.vue';
 import { useBookmarkStore } from '@/composables/useBookmarkStore';
@@ -27,6 +28,7 @@ const selectedBookmark = ref<Bookmark | null>(null);
 const isDetailOpen = ref(false);
 const isAuthOpen = ref(false);
 const isCreateOpen = ref(false);
+const isLoginRequiredOpen = ref(false);
 const createTargetUrl = ref('');
 
 function handleSelectBookmark(bookmark: Bookmark) {
@@ -37,6 +39,10 @@ function handleSelectBookmark(bookmark: Bookmark) {
 function handleRequestCreateBookmark(url: string) {
   createTargetUrl.value = url;
   isCreateOpen.value = true;
+}
+
+function handleRequestLoginRequired() {
+  isLoginRequiredOpen.value = true;
 }
 
 function handleSaveBookmark(payload: {
@@ -85,6 +91,7 @@ function handleLogin(payload: { provider: 'google' | 'github'; name?: string; em
             v-if="activeView === 'home'"
             @select-bookmark="handleSelectBookmark"
             @request-create-bookmark="handleRequestCreateBookmark"
+            @request-login-required="handleRequestLoginRequired"
           />
           <AllBookmarksView v-else-if="activeView === 'bookmarks'" @select-bookmark="handleSelectBookmark" />
           <CategoriesView v-else />
@@ -96,6 +103,11 @@ function handleLogin(payload: { provider: 'google' | 'github'; name?: string; em
       :open="isCreateOpen"
       :target-url="createTargetUrl"
       @update:open="(val) => (isCreateOpen = val)"
+    />
+
+    <LoginRequiredModal
+      :open="isLoginRequiredOpen"
+      @update:open="(val) => (isLoginRequiredOpen = val)"
     />
 
     <BookmarkDetailDialog

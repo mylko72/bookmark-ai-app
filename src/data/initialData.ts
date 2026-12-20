@@ -13,7 +13,6 @@ export const CATEGORY_COLOR_PALETTE = [
   '#F43F5E',
 ];
 
-// 8 preset circular color dots matching the InlineCategoryForm design
 export const INLINE_CATEGORY_COLORS = [
   '#8AB4F8',
   '#81C995',
@@ -144,55 +143,12 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
 ];
 
-export const INITIAL_BOOKMARKS: Bookmark[] = [
-  {
-    id: 'bm-github',
-    url: 'https://github.com',
-    domain: 'github.com',
-    title: 'GitHub — AI 코드 호스팅',
-    description: '전 세계 개발자가 코드를 호스팅하고 Copilot과 함께 협업하는 소프트웨어 개발 플랫폼입니다.',
-    categoryId: 'cat-dev',
-    subCategoryId: 'sub-dev-1',
-    rating: 5,
-    isFavorite: true,
-    thumbnailCaption: 'Developer Platform',
-    accentHex: '#1E2433',
-    createdAt: '2026-12-17T09:30:00.000Z',
-  },
-  {
-    id: 'bm-vercel',
-    url: 'https://vercel.com',
-    domain: 'vercel.com',
-    title: 'Vercel — 프론트엔드 클라우드',
-    description: '웹 애플리케이션을 즉시 빌드하고 글로벌 엣지 네트워크로 배포하는 프론트엔드 클라우드입니다.',
-    categoryId: 'cat-dev',
-    subCategoryId: 'sub-dev-3',
-    rating: 5,
-    isFavorite: true,
-    thumbnailCaption: 'Frontend Cloud',
-    accentHex: '#334155',
-    createdAt: '2026-12-17T09:15:00.000Z',
-  },
-  {
-    id: 'bm-figma',
-    url: 'https://figma.com',
-    domain: 'figma.com',
-    title: 'Figma — UI/UX 디자인 시스템',
-    description: '브라우저에서 실시간으로 인터페이스 디자인, 프로토타입, 디자인 시스템을 구축하는 협업 툴입니다.',
-    categoryId: 'cat-design',
-    subCategoryId: 'sub-design-1',
-    rating: 5,
-    isFavorite: true,
-    thumbnailCaption: 'Collaborative Design',
-    accentHex: '#8B5CF6',
-    createdAt: '2026-12-17T09:00:00.000Z',
-  },
-];
+export const INITIAL_BOOKMARKS: Bookmark[] = [];
 
 export const INITIAL_USER: UserProfile = {
-  name: '김민준',
-  initial: '민',
-  email: 'minjun.kim@bookmarkai.kr',
-  provider: 'google',
-  isLoggedIn: true,
+  name: '게스트',
+  initial: '게',
+  email: '',
+  provider: 'guest',
+  isLoggedIn: false,
 };

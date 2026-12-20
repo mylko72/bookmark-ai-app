@@ -15,11 +15,13 @@ import {
 import BrandMark from '@/components/BrandMark.vue';
 import BookmarkThumbnail from '@/components/BookmarkThumbnail.vue';
 import { useBookmarkStore, validateBookmarkUrl } from '@/composables/useBookmarkStore';
+import { useAuth } from '@/composables/useAuth';
 import type { Bookmark } from '@/types/bookmark';
 
 const emit = defineEmits<{
   (e: 'selectBookmark', bookmark: Bookmark): void;
   (e: 'requestCreateBookmark', url: string): void;
+  (e: 'requestLoginRequired'): void;
 }>();
 
 const {
@@ -38,6 +40,7 @@ const {
   toggleFavorite,
 } = useBookmarkStore();
 
+const { user: authUser } = useAuth();
 const urlInput = ref('');
 
 const displayedFavorites = computed(() => favoriteBookmarks.value.slice(0, 3));
@@ -54,6 +57,12 @@ function handleSubmit() {
   const check = validateBookmarkUrl(urlInput.value);
   if (!check.valid || !check.normalized) {
     analysisError.value = check.error ?? '올바른 URL 형식을 입력해주세요.';
+    return;
+  }
+
+  if (!authUser.value) {
+    analysisError.value = '';
+    emit('requestLoginRequired');
     return;
   }
 
