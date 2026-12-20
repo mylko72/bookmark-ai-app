@@ -204,6 +204,14 @@ async function seedUserCategoriesToDb(userId: string): Promise<DbCategoryRow[]> 
   return data as DbCategoryRow[];
 }
 
+function getUserBookmarksStorageKey(userId: string) {
+  return `bookmarkai_user_bookmarks_${userId}`;
+}
+
+function getUserCategoriesStorageKey(userId: string) {
+  return `bookmarkai_user_categories_${userId}`;
+}
+
 let lastSyncedUserId: string | null = null;
 
 async function fetchSupabaseData(userId: string) {
@@ -218,22 +226,67 @@ async function fetchSupabaseData(userId: string) {
       supabase.from('bookmarks').select('*').eq('user_id', userId),
     ]);
 
-    if (catRes.error) throw catRes.error;
-    if (bmRes.error) throw bmRes.error;
-
     let catRows = (catRes.data ?? []) as DbCategoryRow[];
+    let bmRows = (bmRes.data ?? []) as DbBookmarkRow[];
 
+    // Fallback to local user storage if Supabase returned empty or had issues
     if (catRows.length === 0) {
-      catRows = await seedUserCategoriesToDb(userId);
+      const localCatRaw = localStorage.getItem(getUserCategoriesStorageKey(userId));
+      if (localCatRaw) {
+        try {
+          const parsedCats = JSON.parse(localCatRaw) as Category[];
+          if (parsedCats.length > 0) {
+            categories.value = parsedCats;
+          }
+        } catch {}
+      }
     }
 
-    categories.value = assembleCategoriesFromRows(catRows);
+    if (bmRows.length === 0) {
+      const localBmRaw = localStorage.getItem(getUserBookmarksStorageKey(userId));
+      if (localBmRaw) {
+        try {
+          const parsedBms = JSON.parse(localBmRaw) as Bookmark[];
+          if (parsedBms.length > 0) {
+            bookmarks.value = parsedBms;
+          }
+        } catch {}
+      }
+    }
 
-    const bmRows = (bmRes.data ?? []) as DbBookmarkRow[];
-    bookmarks.value = bmRows.map(mapDbBookmarkToClient);
+    if (catRes.error) {
+      console.warn('Supabase categories fetch warning:', catRes.error);
+    }
+    if (bmRes.error) {
+      console.warn('Supabase bookmarks fetch warning:', bmRes.error);
+    }
+
+    if (catRows.length > 0) {
+      categories.value = assembleCategoriesFromRows(catRows);
+      localStorage.setItem(getUserCategoriesStorageKey(userId), JSON.stringify(categories.value));
+    } else if (categories.value.length === 0 || categories.value === INITIAL_CATEGORIES) {
+      catRows = await seedUserCategoriesToDb(userId);
+      categories.value = assembleCategoriesFromRows(catRows);
+      localStorage.setItem(getUserCategoriesStorageKey(userId), JSON.stringify(categories.value));
+    }
+
+    if (bmRows.length > 0) {
+      bookmarks.value = bmRows.map(mapDbBookmarkToClient);
+      localStorage.setItem(getUserBookmarksStorageKey(userId), JSON.stringify(bookmarks.value));
+    }
+
     lastSyncedUserId = userId;
   } catch (err: unknown) {
     syncError.value = err instanceof Error ? err.message : '동기화 중 오류가 발생했습니다.';
+    // Fallback to local user cache on error
+    const localBmRaw = localStorage.getItem(getUserBookmarksStorageKey(userId));
+    if (localBmRaw) {
+      try { bookmarks.value = JSON.parse(localBmRaw); } catch {}
+    }
+    const localCatRaw = localStorage.getItem(getUserCategoriesStorageKey(userId));
+    if (localCatRaw) {
+      try { categories.value = JSON.parse(localCatRaw); } catch {}
+    }
   } finally {
     isSyncing.value = false;
   }
@@ -253,11 +306,16 @@ watch(
   { immediate: true },
 );
 
-// Local storage persistence ONLY when not logged into Supabase
+// Local storage persistence: user-scoped when logged in, global when logged out
 watch(
   bookmarks,
   (val) => {
-    if (authUser.value) return;
+    if (authUser.value) {
+      try {
+        localStorage.setItem(getUserBookmarksStorageKey(authUser.value.id), JSON.stringify(val));
+      } catch {}
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(val));
     } catch {
@@ -270,7 +328,12 @@ watch(
 watch(
   categories,
   (val) => {
-    if (authUser.value) return;
+    if (authUser.value) {
+      try {
+        localStorage.setItem(getUserCategoriesStorageKey(authUser.value.id), JSON.stringify(val));
+      } catch {}
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(val));
     } catch {
