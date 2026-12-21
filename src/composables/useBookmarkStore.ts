@@ -82,6 +82,12 @@ const user = ref<UserProfile>(loadUserFromStorage());
 
 const activeView = ref<ActiveView>('home');
 const selectedCategoryId = ref<string>('all');
+const selectedSubCategoryId = ref<string>('all');
+
+watch(selectedCategoryId, () => {
+  selectedSubCategoryId.value = 'all';
+});
+
 const inputMode = ref<InputMode>('add');
 const searchQuery = ref<string>('');
 const isAnalyzing = ref<boolean>(false);
@@ -419,11 +425,13 @@ export function useBookmarkStore() {
     activeView.value = view;
     if (categoryId !== undefined) {
       selectedCategoryId.value = categoryId;
+      selectedSubCategoryId.value = 'all';
     }
   }
 
   function openCategoryBookmarks(categoryId: string) {
     selectedCategoryId.value = categoryId;
+    selectedSubCategoryId.value = 'all';
     activeView.value = 'bookmarks';
   }
 
@@ -812,6 +820,7 @@ export function useBookmarkStore() {
     user,
     activeView,
     selectedCategoryId,
+    selectedSubCategoryId,
     inputMode,
     searchQuery,
     isAnalyzing,

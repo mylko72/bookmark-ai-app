@@ -26,6 +26,7 @@ const {
   bookmarks,
   categories,
   selectedCategoryId,
+  selectedSubCategoryId,
   searchQuery,
   categoryCounts,
   getCategory,
@@ -39,10 +40,41 @@ const sortOrder = ref<SortOrder>('newest');
 const displayLayout = ref<DisplayLayout>('grid');
 const copiedId = ref<string | null>(null);
 
+const selectedCategory = computed(() => {
+  if (selectedCategoryId.value === 'all') return undefined;
+  return getCategory(selectedCategoryId.value);
+});
+
+const majorCategoryTotalCount = computed(() => {
+  if (!selectedCategory.value) return 0;
+  return bookmarks.value.filter((b) => b.categoryId === selectedCategoryId.value).length;
+});
+
+const subCategoryCounts = computed(() => {
+  const counts: Record<string, number> = {};
+  if (!selectedCategory.value) return counts;
+  for (const sub of selectedCategory.value.subCategories) {
+    counts[sub.id] = 0;
+  }
+  for (const bm of bookmarks.value) {
+    if (bm.categoryId === selectedCategoryId.value && bm.subCategoryId) {
+      counts[bm.subCategoryId] = (counts[bm.subCategoryId] ?? 0) + 1;
+    }
+  }
+  return counts;
+});
+
 const filteredBookmarks = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   const list = bookmarks.value.filter((bm) => {
     if (selectedCategoryId.value !== 'all' && bm.categoryId !== selectedCategoryId.value) {
+      return false;
+    }
+    if (
+      selectedCategoryId.value !== 'all' &&
+      selectedSubCategoryId.value !== 'all' &&
+      bm.subCategoryId !== selectedSubCategoryId.value
+    ) {
       return false;
     }
     if (!q) return true;
@@ -188,6 +220,49 @@ function goAddNew() {
         <span>{{ cat.name }}</span>
         <span class="tabular-nums text-slate-400">{{ categoryCounts[cat.id] ?? 0 }}</span>
       </button>
+    </div>
+
+    <!-- Subcategory Sub-bar (Visible when a specific major category is selected) -->
+    <div
+      v-if="selectedCategory"
+      class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-4 py-3"
+    >
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="h-2.5 w-2.5 rounded-full" :style="{ backgroundColor: selectedCategory.color }" />
+        <span class="text-xs font-bold text-slate-900">{{ selectedCategory.name }} 소분류</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          :class="[
+            'inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+            selectedSubCategoryId === 'all'
+              ? 'bg-[#1E2433] text-white'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200',
+          ]"
+          @click="selectedSubCategoryId = 'all'"
+        >
+          <span>전체</span>
+          <span class="tabular-nums opacity-75">({{ majorCategoryTotalCount }})</span>
+        </button>
+
+        <button
+          v-for="sub in selectedCategory.subCategories"
+          :key="sub.id"
+          type="button"
+          :class="[
+            'inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium transition-colors cursor-pointer',
+            selectedSubCategoryId === sub.id
+              ? 'bg-[#3B66F5] text-white'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200',
+          ]"
+          @click="selectedSubCategoryId = sub.id"
+        >
+          <span>{{ sub.name }}</span>
+          <span class="tabular-nums opacity-75">({{ subCategoryCounts[sub.id] ?? 0 }})</span>
+        </button>
+      </div>
     </div>
 
     <!-- Bookmarks Grid View -->

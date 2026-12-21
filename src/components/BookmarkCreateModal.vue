@@ -29,6 +29,7 @@ const {
   analyzeUrlDraft,
   saveNewBookmark,
   ensureSubCategory,
+  addSubCategory,
 } = useBookmarkStore();
 
 const isLoading = ref(false);
@@ -43,6 +44,19 @@ const isPinned = ref(false);
 const selectedCategoryId = ref('');
 const selectedSubCategoryId = ref('');
 const isInlineCategoryOpen = ref(false);
+const isAddingSubCategory = ref(false);
+const newSubCategoryName = ref('');
+
+async function handleAddSubCategory() {
+  const clean = newSubCategoryName.value.trim();
+  if (!clean) return;
+  const created = await addSubCategory(selectedCategoryId.value, clean);
+  if (created) {
+    selectedSubCategoryId.value = created.id;
+    newSubCategoryName.value = '';
+    isAddingSubCategory.value = false;
+  }
+}
 
 const parsedDomain = computed(() => {
   try {
@@ -359,9 +373,36 @@ function handleSaveBookmark() {
               </div>
 
               <div>
-                <label for="minor-category-select" class="mb-1 block text-[11px] font-medium text-slate-400">
-                  소분류
-                </label>
+                <div class="mb-1 flex items-center justify-between">
+                  <label for="minor-category-select" class="block text-[11px] font-medium text-slate-400">
+                    소분류
+                  </label>
+                  <button
+                    type="button"
+                    class="text-[11px] font-medium text-[#3B66F5] hover:underline cursor-pointer"
+                    @click="isAddingSubCategory = !isAddingSubCategory"
+                  >
+                    {{ isAddingSubCategory ? '취소' : '+ 추가' }}
+                  </button>
+                </div>
+
+                <div v-if="isAddingSubCategory" class="mb-2 flex items-center gap-1.5">
+                  <input
+                    v-model="newSubCategoryName"
+                    type="text"
+                    placeholder="새 소분류 이름"
+                    class="h-10 min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#3B66F5] focus:outline-none"
+                    @keydown.enter.prevent="handleAddSubCategory"
+                  />
+                  <button
+                    type="button"
+                    class="h-10 rounded-full bg-[#1E2433] px-3.5 text-xs font-semibold text-white hover:bg-[#111827] shrink-0 cursor-pointer"
+                    @click="handleAddSubCategory"
+                  >
+                    추가
+                  </button>
+                </div>
+
                 <div class="relative">
                   <select
                     id="minor-category-select"

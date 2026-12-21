@@ -6,12 +6,15 @@ import Button from '@/components/ui/button/Button.vue';
 import Input from '@/components/ui/input/Input.vue';
 import BookmarkThumbnail from '@/components/BookmarkThumbnail.vue';
 import type { Bookmark, Category } from '@/types/bookmark';
+import { useBookmarkStore } from '@/composables/useBookmarkStore';
 
 const props = defineProps<{
   open: boolean;
   bookmark: Bookmark | null;
   categories: Category[];
 }>();
+
+const { addSubCategory } = useBookmarkStore();
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
@@ -37,6 +40,19 @@ const editSubCategoryId = ref('');
 const editRating = ref(4);
 const editFavorite = ref(false);
 const copied = ref(false);
+const isAddingSubCategory = ref(false);
+const newSubCategoryName = ref('');
+
+async function handleAddSubCategory() {
+  const clean = newSubCategoryName.value.trim();
+  if (!clean) return;
+  const created = await addSubCategory(editCategoryId.value, clean);
+  if (created) {
+    editSubCategoryId.value = created.id;
+    newSubCategoryName.value = '';
+    isAddingSubCategory.value = false;
+  }
+}
 
 const subCategories = computed(() => {
   return props.categories.find((c) => c.id === editCategoryId.value)?.subCategories ?? [];
@@ -194,7 +210,28 @@ function handleDelete() {
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">소분류</label>
+            <div class="mb-1 flex items-center justify-between">
+              <label class="block text-xs font-semibold text-slate-700">소분류</label>
+              <button
+                type="button"
+                class="text-xs font-medium text-[#3B66F5] hover:underline cursor-pointer"
+                @click="isAddingSubCategory = !isAddingSubCategory"
+              >
+                {{ isAddingSubCategory ? '취소' : '+ 추가' }}
+              </button>
+            </div>
+
+            <div v-if="isAddingSubCategory" class="mb-2 flex items-center gap-1.5">
+              <input
+                v-model="newSubCategoryName"
+                type="text"
+                placeholder="새 소분류 이름"
+                class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+                @keydown.enter.prevent="handleAddSubCategory"
+              />
+              <Button type="button" size="sm" @click="handleAddSubCategory">추가</Button>
+            </div>
+
             <select
               v-model="editSubCategoryId"
               class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/25 focus-visible:border-indigo-400"
