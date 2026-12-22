@@ -521,6 +521,7 @@ export function useBookmarkStore() {
       const { error } = await supabase.from('bookmarks').insert(payload);
       if (error) {
         console.error('Failed to insert bookmark to Supabase:', error);
+        syncError.value = `북마크 저장 실패 [${error.code || 'ERR'}]: ${error.message} ${error.details || ''}`;
       }
     }
 
@@ -542,6 +543,8 @@ export function useBookmarkStore() {
 
       if (error) {
         console.error('Failed to update favorite in Supabase:', error);
+        syncError.value = `즐겨찾기 수정 실패 [${error.code || 'ERR'}]: ${error.message}`;
+        target.isFavorite = !target.isFavorite; // revert on fail
       }
     }
   }
@@ -555,7 +558,8 @@ export function useBookmarkStore() {
     const idx = bookmarks.value.findIndex((b) => b.id === id);
     if (idx === -1) return;
 
-    const updated = { ...bookmarks.value[idx], ...patch };
+    const oldBookmark = { ...bookmarks.value[idx] };
+    const updated = { ...oldBookmark, ...patch };
     bookmarks.value[idx] = updated;
 
     const userId = authUser.value?.id;
@@ -576,11 +580,14 @@ export function useBookmarkStore() {
 
       if (error) {
         console.error('Failed to update bookmark in Supabase:', error);
+        syncError.value = `북마크 수정 실패 [${error.code || 'ERR'}]: ${error.message}`;
+        bookmarks.value[idx] = oldBookmark; // revert
       }
     }
   }
 
   async function deleteBookmark(id: string) {
+    const backup = bookmarks.value.find((b) => b.id === id);
     bookmarks.value = bookmarks.value.filter((b) => b.id !== id);
     if (lastCreatedBookmark.value?.id === id) {
       lastCreatedBookmark.value = null;
@@ -596,6 +603,8 @@ export function useBookmarkStore() {
 
       if (error) {
         console.error('Failed to delete bookmark from Supabase:', error);
+        syncError.value = `북마크 삭제 실패 [${error.code || 'ERR'}]: ${error.message}`;
+        if (backup) bookmarks.value.push(backup); // revert
       }
     }
   }
@@ -645,6 +654,7 @@ export function useBookmarkStore() {
 
       if (error) {
         console.error('Failed to add category to Supabase:', error);
+        syncError.value = `카테고리 추가 실패 [${error.code || 'ERR'}]: ${error.message} ${error.details || ''}`;
       }
     }
 
@@ -680,6 +690,7 @@ export function useBookmarkStore() {
 
       if (error) {
         console.error('Failed to add subcategory to Supabase:', error);
+        syncError.value = `소분류 추가 실패 [${error.code || 'ERR'}]: ${error.message}`;
       }
     }
 
@@ -709,6 +720,11 @@ export function useBookmarkStore() {
         color: cat.color,
         description: '',
         is_default: false,
+      }).then(({ error }) => {
+        if (error) {
+          console.error('Failed to ensure subcategory in Supabase:', error);
+          syncError.value = `소분류 생성 실패 [${error.code || 'ERR'}]: ${error.message}`;
+        }
       });
     }
 
@@ -719,7 +735,8 @@ export function useBookmarkStore() {
     const idx = categories.value.findIndex((c) => c.id === id);
     if (idx === -1) return;
 
-    categories.value[idx] = { ...categories.value[idx], ...patch };
+    const oldCat = { ...categories.value[idx] };
+    categories.value[idx] = { ...oldCat, ...patch };
 
     const userId = authUser.value?.id;
     if (supabase && userId) {
@@ -736,6 +753,8 @@ export function useBookmarkStore() {
 
       if (error) {
         console.error('Failed to update category in Supabase:', error);
+        syncError.value = `카테고리 수정 실패 [${error.code || 'ERR'}]: ${error.message}`;
+        categories.value[idx] = oldCat; // revert
       }
     }
   }
@@ -747,20 +766,9 @@ export function useBookmarkStore() {
 
     const userId = authUser.value?.id;
 
-    // Reassign bookmarks locally
-    bookmarks.value = bookmarks.value.map((bm) =>
-      bm.categoryId === id
-        ? { ...bm, categoryId: fallback.id, subCategoryId: fallback.subCategories[0]?.id }
-        : bm,
-    );
-    categories.value = categories.value.filter((c) => c.id !== id);
-    if (selectedCategoryId.value === id) {
-      selectedCategoryId.value = 'all';
-    }
-
     if (supabase && userId) {
-      // Update affected bookmarks in DB
-      await supabase
+      // Update affected bookmarks in DB first
+      const bmRes = await supabase
         .from('bookmarks')
         .update({
           category_id: fallback.id,
@@ -769,12 +777,35 @@ export function useBookmarkStore() {
         .eq('category_id', id)
         .eq('user_id', userId);
 
+      if (bmRes.error) {
+        console.error('Failed to reassign bookmarks on category delete:', bmRes.error);
+        syncError.value = `카테고리 삭제 전 북마크 이동 실패: ${bmRes.error.message}`;
+        return false;
+      }
+
       // Delete subcategories and category from DB
-      await supabase
+      const catRes = await supabase
         .from('categories')
         .delete()
         .or(`id.eq.${id},parent_id.eq.${id}`)
         .eq('user_id', userId);
+
+      if (catRes.error) {
+        console.error('Failed to delete category from Supabase:', catRes.error);
+        syncError.value = `카테고리 삭제 실패 [${catRes.error.code || 'ERR'}]: ${catRes.error.message}`;
+        return false;
+      }
+    }
+
+    // Reassign bookmarks locally and filter categories
+    bookmarks.value = bookmarks.value.map((bm) =>
+      bm.categoryId === id
+        ? { ...bm, categoryId: fallback.id, subCategoryId: fallback.subCategories[0]?.id }
+        : bm,
+    );
+    categories.value = categories.value.filter((c) => c.id !== id);
+    if (selectedCategoryId.value === id) {
+      selectedCategoryId.value = 'all';
     }
 
     return true;
