@@ -445,47 +445,20 @@ export function useBookmarkStore() {
         }),
       });
 
-      if (response.status === 404 || !response.ok) {
-        return await generateClientSideAnalysisFallback(normalizedUrl);
-      }
-
       const payload = (await response.json()) as AnalyzeBookmarkResponse & { error?: string };
       if (!response.ok) {
-        return await generateClientSideAnalysisFallback(normalizedUrl);
+        analysisError.value = payload.error ?? `AI 분석 실패 (HTTP ${response.status})`;
+        return null;
       }
 
       return payload;
-    } catch {
-      return await generateClientSideAnalysisFallback(normalizedUrl);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '서버와 통신할 수 없습니다.';
+      analysisError.value = `AI 분석 실패: ${msg}`;
+      return null;
     } finally {
       isAnalyzing.value = false;
     }
-  }
-
-  async function generateClientSideAnalysisFallback(normalizedUrl: string): Promise<AnalyzeBookmarkResponse> {
-    let domain = normalizedUrl;
-    try {
-      domain = new URL(normalizedUrl).hostname.replace(/^www\./, '');
-    } catch {}
-
-    const nameParts = domain.split('.');
-    const siteName = nameParts.length >= 2 ? nameParts[nameParts.length - 2] : domain;
-    const capitalized = siteName.charAt(0).toUpperCase() + siteName.slice(1);
-
-    const defaultCat = categories.value[0];
-    const defaultSub = defaultCat?.subCategories[0]?.name ?? '일반';
-
-    return {
-      url: normalizedUrl,
-      domain,
-      title: `${capitalized} — 스마트 북마크 및 웹 서비스`,
-      description: `${domain} 웹사이트의 스마트 북마크 요약 및 AI 분석 정보입니다.`,
-      categoryName: defaultCat?.name ?? '개발',
-      subCategoryName: defaultSub,
-      rating: 5,
-      thumbnailCaption: capitalized,
-      accentHex: '#4F46E5',
-    };
   }
 
   async function saveNewBookmark(draft: {
