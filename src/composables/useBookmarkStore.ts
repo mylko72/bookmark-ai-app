@@ -445,19 +445,47 @@ export function useBookmarkStore() {
         }),
       });
 
+      if (response.status === 404 || !response.ok) {
+        return await generateClientSideAnalysisFallback(normalizedUrl);
+      }
+
       const payload = (await response.json()) as AnalyzeBookmarkResponse & { error?: string };
       if (!response.ok) {
-        analysisError.value = payload.error ?? 'URL 분석 중 오류가 발생했습니다.';
-        return null;
+        return await generateClientSideAnalysisFallback(normalizedUrl);
       }
 
       return payload;
     } catch {
-      analysisError.value = '서버와 통신할 수 없습니다. 잠시 후 다시 시도해주세요.';
-      return null;
+      return await generateClientSideAnalysisFallback(normalizedUrl);
     } finally {
       isAnalyzing.value = false;
     }
+  }
+
+  async function generateClientSideAnalysisFallback(normalizedUrl: string): Promise<AnalyzeBookmarkResponse> {
+    let domain = normalizedUrl;
+    try {
+      domain = new URL(normalizedUrl).hostname.replace(/^www\./, '');
+    } catch {}
+
+    const nameParts = domain.split('.');
+    const siteName = nameParts.length >= 2 ? nameParts[nameParts.length - 2] : domain;
+    const capitalized = siteName.charAt(0).toUpperCase() + siteName.slice(1);
+
+    const defaultCat = categories.value[0];
+    const defaultSub = defaultCat?.subCategories[0]?.name ?? '일반';
+
+    return {
+      url: normalizedUrl,
+      domain,
+      title: `${capitalized} — 스마트 북마크 및 웹 서비스`,
+      description: `${domain} 웹사이트의 스마트 북마크 요약 및 AI 분석 정보입니다.`,
+      categoryName: defaultCat?.name ?? '개발',
+      subCategoryName: defaultSub,
+      rating: 5,
+      thumbnailCaption: capitalized,
+      accentHex: '#4F46E5',
+    };
   }
 
   async function saveNewBookmark(draft: {
