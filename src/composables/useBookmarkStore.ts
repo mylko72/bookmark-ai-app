@@ -48,19 +48,28 @@ function loadCategoriesFromStorage(): Category[] {
     const raw = localStorage.getItem(STORAGE_KEYS.categories);
     if (!raw) return INITIAL_CATEGORIES;
     const parsed = JSON.parse(raw) as Array<Partial<Category>>;
-    return parsed.map((c, idx) => {
-      const seedMatch = INITIAL_CATEGORIES.find((ic) => ic.id === c.id || ic.name === c.name);
-      return {
-        id: c.id ?? `cat-${idx}`,
-        name: c.name ?? '기타',
-        color: c.color ?? '#6366F1',
-        description: c.description ?? '',
-        subCategories: Array.isArray(c.subCategories)
-          ? c.subCategories
-          : seedMatch?.subCategories ?? [{ id: `sub-${idx}-1`, name: '일반' }],
-        isDefault: c.isDefault,
-      };
-    });
+    const seenNames = new Set<string>();
+    const list: Category[] = [];
+    for (let idx = 0; idx < parsed.length; idx++) {
+      const c = parsed[idx];
+      const name = c.name ?? '기타';
+      const key = name.trim().toLowerCase();
+      if (!seenNames.has(key)) {
+        seenNames.add(key);
+        const seedMatch = INITIAL_CATEGORIES.find((ic) => ic.id === c.id || ic.name === name);
+        list.push({
+          id: c.id ?? `cat-${idx}`,
+          name,
+          color: c.color ?? '#6366F1',
+          description: c.description ?? '',
+          subCategories: Array.isArray(c.subCategories)
+            ? c.subCategories
+            : seedMatch?.subCategories ?? [{ id: `sub-${idx}-1`, name: '일반' }],
+          isDefault: c.isDefault,
+        });
+      }
+    }
+    return list.length > 0 ? list : INITIAL_CATEGORIES;
   } catch {
     return INITIAL_CATEGORIES;
   }
@@ -128,16 +137,33 @@ interface DbBookmarkRow {
 }
 
 function assembleCategoriesFromRows(rows: DbCategoryRow[]): Category[] {
-  const majorRows = rows.filter((r) => !r.parent_id);
+  const majorRowsRaw = rows.filter((r) => !r.parent_id);
   const minorRows = rows.filter((r) => r.parent_id);
 
+  const seenNames = new Set<string>();
+  const majorRows: DbCategoryRow[] = [];
+  for (const m of majorRowsRaw) {
+    const key = (m.name || '').trim().toLowerCase();
+    if (!seenNames.has(key)) {
+      seenNames.add(key);
+      majorRows.push(m);
+    }
+  }
+
   return majorRows.map((m) => {
-    const subs = minorRows
-      .filter((sub) => sub.parent_id === m.id)
-      .map((sub) => ({
-        id: sub.id,
-        name: sub.name,
-      }));
+    const subsRaw = minorRows.filter((sub) => sub.parent_id === m.id);
+    const seenSubNames = new Set<string>();
+    const subs: SubCategory[] = [];
+    for (const sub of subsRaw) {
+      const subKey = (sub.name || '').trim().toLowerCase();
+      if (!seenSubNames.has(subKey)) {
+        seenSubNames.add(subKey);
+        subs.push({
+          id: sub.id,
+          name: sub.name,
+        });
+      }
+    }
 
     return {
       id: m.id,
