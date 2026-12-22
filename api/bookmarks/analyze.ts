@@ -34,7 +34,7 @@ function extractMetaTag(html: string, key: string): string | undefined {
 
 async function fetchPageMetadata(targetUrl: URL): Promise<PageMetadata> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
+  const timer = setTimeout(() => controller.abort(), 2500);
 
   try {
     const res = await fetch(targetUrl.toString(), {
@@ -47,7 +47,7 @@ async function fetchPageMetadata(targetUrl: URL): Promise<PageMetadata> {
     });
     if (!res.ok) return {};
     const raw = await res.text();
-    const head = raw.slice(0, 60000);
+    const head = raw.slice(0, 40000);
     const titleMatch = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const ogTitle = extractMetaTag(head, "og:title");
     const ogDesc = extractMetaTag(head, "og:description");
@@ -99,30 +99,39 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
   }
 
-  const rawUrl = typeof req.body?.url === "string" ? req.body.url.trim() : "";
-  const rawCategories = Array.isArray(req.body?.categories) ? req.body.categories : [];
-  const categories = rawCategories.length > 0
-    ? rawCategories.map((item: any) => (typeof item === 'string' ? { name: item } : item)).filter((x: any) => x && x.name)
-    : DEFAULT_CATEGORY_NAMES.map((name) => ({ name }));
-
-  if (!rawUrl) {
-    return res.status(400).json({ error: "분석할 URL을 입력해주세요." });
-  }
-
-  let parsedUrl: URL;
   try {
-    const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-    parsedUrl = new URL(normalized);
-  } catch {
-    return res.status(400).json({ error: "올바른 URL 형식이 아닙니다." });
-  }
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "GEMINI_API_KEY 환경 변수가 설정되지 않았습니다." });
-  }
+    const rawUrl = typeof body?.url === "string" ? body.url.trim() : "";
+    const rawCategories = Array.isArray(body?.categories) ? body.categories : [];
+    const categories = rawCategories.length > 0
+      ? rawCategories.map((item: any) => (typeof item === 'string' ? { name: item } : item)).filter((x: any) => x && x.name)
+      : DEFAULT_CATEGORY_NAMES.map((name) => ({ name }));
 
-  try {
+    if (!rawUrl) {
+      return res.status(400).json({ error: "분석할 URL을 입력해주세요." });
+    }
+
+    let parsedUrl: URL;
+    try {
+      const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      parsedUrl = new URL(normalized);
+    } catch {
+      return res.status(400).json({ error: "올바른 URL 형식이 아닙니다." });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: "GEMINI_API_KEY 환경 변수가 설정되지 않았습니다." });
+    }
+
     const domain = parsedUrl.hostname.replace(/^www\./, "");
     const meta = await fetchPageMetadata(parsedUrl);
     const ai = new GoogleGenAI({ apiKey });
@@ -139,7 +148,7 @@ export default async function handler(req: any, res: any) {
       meta.title ? `페이지 제목: ${meta.title}` : "",
       meta.description ? `페이지 설명: ${meta.description}` : "",
       `카테고리 목록:\n${categoryGuide}`,
-      `규격: title (최대 34자), description (1~2문장), categoryName (목록 중 1개), subCategoryName (소분류명 또는 짧은 키워드), rating (1~5 정수), thumbnailCaption (키워드 2~3단어), accentHex (HEX 색상코드).`,
+      `규격 JSON 필드: title (최대 34자), description (1~2문장), categoryName (목록 중 1개), subCategoryName (소분류명 또는 짧은 키워드), rating (1~5 정수), thumbnailCaption (키워드 2~3단어), accentHex (HEX 색상코드).`,
     ].filter(Boolean).join("\n");
 
     const response = await ai.models.generateContent({
@@ -163,7 +172,8 @@ export default async function handler(req: any, res: any) {
       },
     });
 
-    const parsed = JSON.parse(response.text || '{}');
+    const text = response.text || "{}";
+    const parsed = JSON.parse(text);
     const matchedCategory = allowedCategories.includes(parsed.categoryName) ? parsed.categoryName : allowedCategories[0];
 
     return res.status(200).json({
@@ -179,6 +189,7 @@ export default async function handler(req: any, res: any) {
       ogImage: meta.ogImage,
     });
   } catch (err: any) {
-    return res.status(502).json({ error: `AI 분석 실패: ${err?.message || '알 수 없는 오류'}` });
+    console.error("[api/bookmarks/analyze error]", err);
+    return res.status(502).json({ error: `AI 분석 실패: ${err?.message || '알 수 없는 서버 오류'}` });
   }
 }
