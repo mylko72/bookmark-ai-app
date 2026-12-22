@@ -235,43 +235,11 @@ async function fetchSupabaseData(userId: string) {
     let catRows = (catRes.data ?? []) as DbCategoryRow[];
     let bmRows = (bmRes.data ?? []) as DbBookmarkRow[];
 
-    // Fallback to local user storage if Supabase returned empty or had issues
-    if (catRows.length === 0) {
-      const localCatRaw = localStorage.getItem(getUserCategoriesStorageKey(userId));
-      if (localCatRaw) {
-        try {
-          const parsedCats = JSON.parse(localCatRaw) as Category[];
-          if (parsedCats.length > 0) {
-            categories.value = parsedCats;
-          }
-        } catch {}
-      }
-    }
-
-    if (bmRows.length === 0) {
-      const localBmRaw = localStorage.getItem(getUserBookmarksStorageKey(userId));
-      if (localBmRaw) {
-        try {
-          const parsedBms = JSON.parse(localBmRaw) as Bookmark[];
-          if (parsedBms.length > 0) {
-            bookmarks.value = parsedBms;
-          }
-        } catch {}
-      }
-    }
-
-    if (catRes.error) {
-      console.warn('Supabase categories fetch warning:', catRes.error);
-    }
-    if (bmRes.error) {
-      console.warn('Supabase bookmarks fetch warning:', bmRes.error);
+    if (catRows.length === 0 && supabase && userId) {
+      catRows = await seedUserCategoriesToDb(userId);
     }
 
     if (catRows.length > 0) {
-      categories.value = assembleCategoriesFromRows(catRows);
-      localStorage.setItem(getUserCategoriesStorageKey(userId), JSON.stringify(categories.value));
-    } else if (categories.value.length === 0 || categories.value === INITIAL_CATEGORIES) {
-      catRows = await seedUserCategoriesToDb(userId);
       categories.value = assembleCategoriesFromRows(catRows);
       localStorage.setItem(getUserCategoriesStorageKey(userId), JSON.stringify(categories.value));
     }
@@ -480,6 +448,32 @@ export function useBookmarkStore() {
     ogImage?: string;
   }): Promise<Bookmark> {
     const userId = authUser.value?.id;
+
+    // 1. Verify categoryId exists in categories.value; if not, seed or fallback to first category
+    let validCatId = draft.categoryId;
+    let targetCat = categories.value.find((c) => c.id === validCatId);
+
+    if (!targetCat) {
+      if (categories.value.length === 0 && supabase && userId) {
+        const seededRows = await seedUserCategoriesToDb(userId);
+        categories.value = assembleCategoriesFromRows(seededRows);
+      }
+      targetCat = categories.value[0];
+      validCatId = targetCat?.id || crypto.randomUUID();
+    }
+
+    // 2. Verify subCategoryId belongs to targetCat; if not, fallback to first subcategory or null
+    let validSubId: string | undefined = undefined;
+    if (draft.subCategoryId && targetCat) {
+      const foundSub = targetCat.subCategories.find((s) => s.id === draft.subCategoryId);
+      if (foundSub) {
+        validSubId = foundSub.id;
+      }
+    }
+    if (!validSubId && targetCat && targetCat.subCategories.length > 0) {
+      validSubId = targetCat.subCategories[0].id;
+    }
+
     const newId = crypto.randomUUID();
 
     const created: Bookmark = {
@@ -488,8 +482,8 @@ export function useBookmarkStore() {
       domain: draft.domain,
       title: draft.title.trim() || draft.domain,
       description: draft.description.trim() || `${draft.domain} 스마트 북마크`,
-      categoryId: draft.categoryId,
-      subCategoryId: draft.subCategoryId,
+      categoryId: validCatId,
+      subCategoryId: validSubId,
       rating: draft.rating,
       isFavorite: draft.isFavorite ?? (draft.rating >= 5),
       thumbnailCaption: draft.thumbnailCaption || draft.domain,
@@ -505,8 +499,8 @@ export function useBookmarkStore() {
       const payload = {
         id: newId,
         user_id: userId,
-        category_id: draft.categoryId,
-        sub_category_id: draft.subCategoryId || null,
+        category_id: validCatId,
+        sub_category_id: validSubId || null,
         url: draft.url,
         domain: draft.domain,
         title: created.title,
