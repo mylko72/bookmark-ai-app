@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import { ChevronDown, LogOut, RotateCcw, UserCheck } from 'lucide-vue-next';
+import { ref, computed, onMounted } from 'vue';
+import { ChevronDown, LogOut, RotateCcw, UserCheck, Upload } from 'lucide-vue-next';
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from 'reka-ui';
 import DropdownMenu from '@/components/ui/dropdown-menu/DropdownMenu.vue';
 import { useAuth } from '@/composables/useAuth';
+import { useBookmarkStore } from '@/composables/useBookmarkStore';
 import type { UserProfile } from '@/types/bookmark';
 
 const props = defineProps<{
@@ -17,6 +18,8 @@ const emit = defineEmits<{
 }>();
 
 const { user: supabaseUser, loading, signInWithGoogle, signOut, initAuth } = useAuth();
+const { importBookmarksJson } = useBookmarkStore();
+const fileInputRef = ref<HTMLInputElement | null>(null);
 
 onMounted(() => {
   void initAuth();
@@ -64,6 +67,18 @@ async function handleLogout() {
   }
   emit('logout');
 }
+
+function triggerFileUpload() {
+  fileInputRef.value?.click();
+}
+
+async function handleFileSelected(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+  await importBookmarksJson(file);
+  target.value = '';
+}
 </script>
 
 <template>
@@ -80,6 +95,14 @@ async function handleLogout() {
 
     <!-- User Profile / Google Login Trigger -->
     <div class="flex items-center gap-2 shrink-0">
+      <input
+        ref="fileInputRef"
+        type="file"
+        accept=".json"
+        class="hidden"
+        @change="handleFileSelected"
+      />
+
       <!-- Logged In State (Supabase User or Local Profile) -->
       <DropdownMenu v-if="isLogged" align="end">
         <template #trigger>
@@ -119,6 +142,14 @@ async function handleLogout() {
         >
           <UserCheck class="h-3.5 w-3.5 text-slate-500" />
           <span>계정 전환 · 게스트 모드</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 outline-none hover:bg-slate-100 focus:bg-slate-100 cursor-pointer"
+          @select="triggerFileUpload"
+        >
+          <Upload class="h-3.5 w-3.5 text-slate-500" />
+          <span>백업 JSON 가져오기</span>
         </DropdownMenuItem>
 
         <DropdownMenuItem

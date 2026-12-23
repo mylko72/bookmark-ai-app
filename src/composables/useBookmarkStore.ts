@@ -866,6 +866,261 @@ export function useBookmarkStore() {
     selectedCategoryId.value = 'all';
   }
 
+  async function importBookmarksJson(file: File): Promise<{ total: number; added: number; skipped: number } | null> {
+    const userId = authUser.value?.id;
+    if (!supabase || !userId) {
+      syncError.value = '로그인 후 백업 JSON을 가져올 수 있습니다.';
+      return null;
+    }
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+
+      let importedBookmarks: Array<any> = [];
+      let importedCategories: Array<any> = [];
+
+      if (Array.isArray(parsed)) {
+        if (parsed.some((item) => item.url)) {
+          importedBookmarks = parsed;
+        } else if (parsed.some((item) => item.subCategories || item.name)) {
+          importedCategories = parsed;
+        }
+      } else if (parsed && typeof parsed === 'object') {
+        importedBookmarks = parsed.bookmarks || parsed.bookmarkai_v1_bookmarks || [];
+        importedCategories = parsed.categories || parsed.bookmarkai_v1_categories || [];
+      }
+
+      if (importedBookmarks.length === 0 && importedCategories.length === 0) {
+        syncError.value = '가져올 북마크 또는 카테고리 데이터가 없습니다.';
+        return null;
+      }
+
+      isSyncing.value = true;
+      syncError.value = null;
+
+      const { data: dbCatRows, error: catFetchErr } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', userId);
+
+      if (catFetchErr) {
+        throw new Error(`카테고리 조회 실패: ${catFetchErr.message}`);
+      }
+
+      let currentDbCats = (dbCatRows || []) as DbCategoryRow[];
+      if (currentDbCats.length === 0) {
+        currentDbCats = await seedUserCategoriesToDb(userId);
+      }
+
+      const majorCatMap = new Map<string, string>();
+      const subCatMap = new Map<string, Map<string, string>>();
+
+      function indexDbCategories(rows: DbCategoryRow[]) {
+        majorCatMap.clear();
+        subCatMap.clear();
+        const majors = rows.filter((r) => !r.parent_id);
+        const minors = rows.filter((r) => r.parent_id);
+
+        for (const m of majors) {
+          const mNameKey = (m.name || '').trim().toLowerCase();
+          majorCatMap.set(mNameKey, m.id);
+          const subMap = new Map<string, string>();
+          const subs = minors.filter((sub) => sub.parent_id === m.id);
+          for (const s of subs) {
+            subMap.set((s.name || '').trim().toLowerCase(), s.id);
+          }
+          subCatMap.set(m.id, subMap);
+        }
+      }
+
+      indexDbCategories(currentDbCats);
+
+      for (const ic of importedCategories) {
+        const catName = (ic.name || '기타').trim();
+        const catNameKey = catName.toLowerCase();
+        let majorUuid = majorCatMap.get(catNameKey);
+
+        if (!majorUuid) {
+          majorUuid = crypto.randomUUID();
+          const color = ic.color || '#6366F1';
+          const desc = ic.description || '';
+          const { error: insCatErr } = await supabase.from('categories').insert({
+            id: majorUuid,
+            user_id: userId,
+            parent_id: null,
+            name: catName,
+            color,
+            description: desc,
+            is_default: Boolean(ic.isDefault),
+          });
+          if (insCatErr) {
+            console.error('Failed to insert category during import:', insCatErr);
+            continue;
+          }
+          majorCatMap.set(catNameKey, majorUuid);
+          subCatMap.set(majorUuid, new Map());
+        }
+
+        const subList = Array.isArray(ic.subCategories) ? ic.subCategories : [{ name: '일반' }];
+        const subMapForCat = subCatMap.get(majorUuid)!;
+
+        for (const sub of subList) {
+          const subName = (sub.name || '일반').trim();
+          const subKey = subName.toLowerCase();
+          if (!subMapForCat.has(subKey)) {
+            const subUuid = crypto.randomUUID();
+            const { error: insSubErr } = await supabase.from('categories').insert({
+              id: subUuid,
+              user_id: userId,
+              parent_id: majorUuid,
+              name: subName,
+              color: ic.color || '#6366F1',
+              description: '',
+              is_default: false,
+            });
+            if (!insSubErr) {
+              subMapForCat.set(subKey, subUuid);
+            }
+          }
+        }
+      }
+
+      const { data: refreshedCatRows } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('user_id', userId);
+      if (refreshedCatRows) {
+        currentDbCats = refreshedCatRows as DbCategoryRow[];
+        indexDbCategories(currentDbCats);
+      }
+
+      const defaultMajorUuid = currentDbCats.find((r) => !r.parent_id)?.id || crypto.randomUUID();
+
+      const { data: existingBmRows, error: bmFetchErr } = await supabase
+        .from('bookmarks')
+        .select('url')
+        .eq('user_id', userId);
+
+      if (bmFetchErr) {
+        throw new Error(`기존 북마크 조회 실패: ${bmFetchErr.message}`);
+      }
+
+      const existingUrls = new Set((existingBmRows || []).map((b: any) => (b.url || '').trim().toLowerCase()));
+
+      let addedCount = 0;
+      let skippedCount = 0;
+      const newBookmarkRowsToInsert: any[] = [];
+
+      for (const bm of importedBookmarks) {
+        const urlStr = (bm.url || '').trim();
+        if (!urlStr) {
+          skippedCount++;
+          continue;
+        }
+        const urlKey = urlStr.toLowerCase();
+        if (existingUrls.has(urlKey)) {
+          skippedCount++;
+          continue;
+        }
+
+        let targetMajorUuid = defaultMajorUuid;
+        let targetSubUuid: string | null = null;
+
+        const rawCatIdOrName = bm.categoryId || bm.categoryName || '';
+        const matchingCat = currentDbCats.find(
+          (c) => !c.parent_id && (c.id === rawCatIdOrName || c.name.toLowerCase() === String(rawCatIdOrName).toLowerCase())
+        );
+
+        if (matchingCat) {
+          targetMajorUuid = matchingCat.id;
+        } else if (importedCategories.length > 0) {
+          const foundImpCat = importedCategories.find(
+            (ic) => ic.id === bm.categoryId || ic.name === bm.categoryName
+          );
+          if (foundImpCat) {
+            const mapped = majorCatMap.get((foundImpCat.name || '').trim().toLowerCase());
+            if (mapped) targetMajorUuid = mapped;
+          }
+        }
+
+        const subMap = subCatMap.get(targetMajorUuid);
+        const rawSubIdOrName = bm.subCategoryId || bm.subCategoryName || '';
+        if (subMap && rawSubIdOrName) {
+          const matchingSub = Array.from(subMap.entries()).find(
+            ([nameKey, idVal]) => idVal === rawSubIdOrName || nameKey === String(rawSubIdOrName).toLowerCase()
+          );
+          if (matchingSub) {
+            targetSubUuid = matchingSub[1];
+          }
+        }
+        if (!targetSubUuid && subMap && subMap.size > 0) {
+          targetSubUuid = subMap.values().next().value || null;
+        }
+
+        let domain = 'example.com';
+        try {
+          domain = new URL(urlStr).hostname;
+        } catch {
+          domain = bm.domain || 'example.com';
+        }
+
+        const newId = crypto.randomUUID();
+        const title = (bm.title || domain).trim();
+        const description = (bm.description || '').trim();
+        const rating = typeof bm.rating === 'number' && bm.rating >= 1 && bm.rating <= 5 ? bm.rating : 4;
+        const isFavorite = Boolean(bm.isFavorite);
+        const thumbnailCaption = bm.thumbnailCaption || domain;
+        const accentHex = bm.accentHex || '#4F46E5';
+        const ogImage = bm.ogImage || null;
+        const createdAt = bm.createdAt || new Date().toISOString();
+
+        newBookmarkRowsToInsert.push({
+          id: newId,
+          user_id: userId,
+          category_id: targetMajorUuid,
+          sub_category_id: targetSubUuid,
+          url: urlStr,
+          domain,
+          title,
+          description,
+          rating,
+          is_favorite: isFavorite,
+          thumbnail_caption: thumbnailCaption,
+          accent_hex: accentHex,
+          og_image: ogImage,
+          created_at: createdAt,
+        });
+
+        existingUrls.add(urlKey);
+        addedCount++;
+      }
+
+      if (newBookmarkRowsToInsert.length > 0) {
+        for (let i = 0; i < newBookmarkRowsToInsert.length; i += 50) {
+          const batch = newBookmarkRowsToInsert.slice(i, i + 50);
+          const { error: insBmErr } = await supabase.from('bookmarks').insert(batch);
+          if (insBmErr) {
+            console.error('Failed to batch insert bookmarks:', insBmErr);
+            throw new Error(`북마크 일괄 저장 중 오류 발생: ${insBmErr.message}`);
+          }
+        }
+      }
+
+      await fetchSupabaseData(userId);
+
+      const total = importedBookmarks.length;
+      syncError.value = `[성공] 총 ${total}건 중 ${addedCount}건 추가 (중복 ${skippedCount}건 제외)`;
+      return { total, added: addedCount, skipped: skippedCount };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '알 수 없는 오류';
+      syncError.value = `백업 가져오기 실패: ${msg}`;
+      return null;
+    } finally {
+      isSyncing.value = false;
+    }
+  }
+
   return {
     bookmarks,
     categories,
@@ -900,5 +1155,6 @@ export function useBookmarkStore() {
     loginWithProvider,
     logout,
     resetDemoData,
+    importBookmarksJson,
   };
 }
