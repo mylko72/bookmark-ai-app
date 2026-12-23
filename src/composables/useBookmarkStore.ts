@@ -889,27 +889,31 @@ export function useBookmarkStore() {
           importedBookmarks = parsed;
         }
       } else if (parsed && typeof parsed === 'object') {
-        importedBookmarks = parsed.bookmarks || parsed.bookmarkai_v1_bookmarks || parsed.bookmarkList || parsed.items || parsed.data || [];
-        importedCategories = parsed.categories || parsed.bookmarkai_v1_categories || parsed.categoryList || [];
-
-        if (importedBookmarks.length === 0 && importedCategories.length === 0) {
-          for (const key of Object.keys(parsed)) {
-            const val = parsed[key];
-            if (Array.isArray(val) && val.length > 0) {
-              const lowerKey = key.toLowerCase();
-              if (lowerKey.includes('cat') || lowerKey.includes('카테고리')) {
-                importedCategories = val;
+        for (const key of Object.keys(parsed)) {
+          const val = parsed[key];
+          if (Array.isArray(val) && val.length > 0) {
+            const lowerKey = key.toLowerCase();
+            if (lowerKey.includes('cat') || lowerKey.includes('카테고리')) {
+              importedCategories.push(...val);
+            } else if (lowerKey.includes('bm') || lowerKey.includes('bookmark') || lowerKey.includes('북마크') || lowerKey.includes('items') || lowerKey.includes('data')) {
+              importedBookmarks.push(...val);
+            } else {
+              if (val.some((item: any) => item && (Array.isArray(item.subCategories) || Array.isArray(item.sub_categories)))) {
+                importedCategories.push(...val);
+              } else if (val.some((item: any) => item && (item.url || item.link || item.domain || item.title))) {
+                importedBookmarks.push(...val);
               } else {
-                importedBookmarks = val;
+                // If unsure, treat as bookmarks if it has objects with titles/ids
+                importedBookmarks.push(...val);
               }
             }
           }
         }
-      }
 
-      // Fallback: if still empty and parsed has properties or is an array-like object
-      if (importedBookmarks.length === 0 && Array.isArray(parsed)) {
-        importedBookmarks = parsed;
+        if (parsed.bookmarks) importedBookmarks.push(...parsed.bookmarks);
+        if (parsed.categories) importedCategories.push(...parsed.categories);
+        if (parsed.bookmarkai_v1_bookmarks) importedBookmarks.push(...parsed.bookmarkai_v1_bookmarks);
+        if (parsed.bookmarkai_v1_categories) importedCategories.push(...parsed.bookmarkai_v1_categories);
       }
 
       if (importedBookmarks.length === 0 && importedCategories.length === 0) {
@@ -957,11 +961,19 @@ export function useBookmarkStore() {
 
       indexDbCategories(currentDbCats);
 
+      const oldCatIdToNewUuid = new Map<string, string>();
+      const oldSubIdToNewUuid = new Map<string, string>();
+      const oldCatIdToCategoryObj = new Map<string, any>();
+
       for (const ic of importedCategories) {
+        if (!ic) continue;
         const catName = (ic.name || '기타').trim();
         const catNameKey = catName.toLowerCase();
-        let majorUuid = majorCatMap.get(catNameKey);
+        if (ic.id) {
+          oldCatIdToCategoryObj.set(ic.id, ic);
+        }
 
+        let majorUuid = majorCatMap.get(catNameKey);
         if (!majorUuid) {
           majorUuid = crypto.randomUUID();
           const color = ic.color || '#6366F1';
@@ -983,14 +995,20 @@ export function useBookmarkStore() {
           subCatMap.set(majorUuid, new Map());
         }
 
+        if (ic.id) {
+          oldCatIdToNewUuid.set(ic.id, majorUuid);
+        }
+
         const subList = Array.isArray(ic.subCategories) ? ic.subCategories : [{ name: '일반' }];
         const subMapForCat = subCatMap.get(majorUuid)!;
 
         for (const sub of subList) {
           const subName = (sub.name || '일반').trim();
           const subKey = subName.toLowerCase();
-          if (!subMapForCat.has(subKey)) {
-            const subUuid = crypto.randomUUID();
+          let subUuid = subMapForCat.get(subKey);
+
+          if (!subUuid) {
+            subUuid = crypto.randomUUID();
             const { error: insSubErr } = await supabase.from('categories').insert({
               id: subUuid,
               user_id: userId,
@@ -1003,6 +1021,10 @@ export function useBookmarkStore() {
             if (!insSubErr) {
               subMapForCat.set(subKey, subUuid);
             }
+          }
+
+          if (sub && sub.id) {
+            oldSubIdToNewUuid.set(sub.id, subUuid);
           }
         }
       }
@@ -1056,28 +1078,39 @@ export function useBookmarkStore() {
         let targetMajorUuid = defaultMajorUuid;
         let targetSubUuid: string | null = null;
 
-        const rawCatIdOrName = bm.categoryId || bm.categoryName || '';
-        const matchingCat = currentDbCats.find(
-          (c) => !c.parent_id && (c.id === rawCatIdOrName || c.name.toLowerCase() === String(rawCatIdOrName).toLowerCase())
-        );
-
-        if (matchingCat) {
-          targetMajorUuid = matchingCat.id;
-        } else if (importedCategories.length > 0) {
-          const foundImpCat = importedCategories.find(
-            (ic) => ic.id === bm.categoryId || ic.name === bm.categoryName
+        const oldCatId = bm.categoryId;
+        if (oldCatId && oldCatIdToNewUuid.has(oldCatId)) {
+          targetMajorUuid = oldCatIdToNewUuid.get(oldCatId)!;
+        } else if (oldCatId && oldCatIdToCategoryObj.has(oldCatId)) {
+          const ic = oldCatIdToCategoryObj.get(oldCatId);
+          const mapped = majorCatMap.get((ic.name || '').trim().toLowerCase());
+          if (mapped) targetMajorUuid = mapped;
+        } else {
+          const rawCatIdOrName = oldCatId || bm.categoryName || '';
+          const matchingCat = currentDbCats.find(
+            (c) => !c.parent_id && (c.id === rawCatIdOrName || c.name.toLowerCase() === String(rawCatIdOrName).toLowerCase())
           );
-          if (foundImpCat) {
-            const mapped = majorCatMap.get((foundImpCat.name || '').trim().toLowerCase());
-            if (mapped) targetMajorUuid = mapped;
+          if (matchingCat) {
+            targetMajorUuid = matchingCat.id;
           }
         }
 
         const subMap = subCatMap.get(targetMajorUuid);
-        const rawSubIdOrName = bm.subCategoryId || bm.subCategoryName || '';
-        if (subMap && rawSubIdOrName) {
+        const oldSubId = bm.subCategoryId;
+        if (oldSubId && oldSubIdToNewUuid.has(oldSubId)) {
+          targetSubUuid = oldSubIdToNewUuid.get(oldSubId)!;
+        } else if (oldCatId && oldCatIdToCategoryObj.has(oldCatId) && subMap) {
+          const ic = oldCatIdToCategoryObj.get(oldCatId);
+          if (Array.isArray(ic.subCategories)) {
+            const foundSub = ic.subCategories.find((s: any) => s.id === oldSubId);
+            if (foundSub) {
+              const subUuid = subMap.get((foundSub.name || '').trim().toLowerCase());
+              if (subUuid) targetSubUuid = subUuid;
+            }
+          }
+        } else if (subMap && oldSubId) {
           const matchingSub = Array.from(subMap.entries()).find(
-            ([nameKey, idVal]) => idVal === rawSubIdOrName || nameKey === String(rawSubIdOrName).toLowerCase()
+            ([nameKey, idVal]) => idVal === oldSubId || nameKey === String(oldSubId).toLowerCase()
           );
           if (matchingSub) {
             targetSubUuid = matchingSub[1];

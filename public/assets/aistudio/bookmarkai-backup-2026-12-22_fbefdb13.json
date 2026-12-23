@@ -1,0 +1,895 @@
+{
+  "bookmarkai_user_bookmarks_be254ab0-2945-449c-80f3-395ce5b60105": [
+    {
+      "id": "f75b50e5-d69c-4773-b4b4-2c0dd5ec75eb",
+      "url": "https://www.youtube.com/",
+      "domain": "youtube.com",
+      "title": "YouTube — 동영상 및 음악 스트리밍",
+      "description": "마음에 드는 동영상과 음악을 감상하고, 직접 만든 콘텐츠를 업로드하여 전 세계 사람들과 공유할 수 있습니다.",
+      "categoryId": "cat-entertainment",
+      "subCategoryId": "sub-ent-1",
+      "rating": 5,
+      "isFavorite": true,
+      "thumbnailCaption": "Video Streaming",
+      "accentHex": "#FF0000",
+      "ogImage": "https://www.youtube.com/img/desktop/yt_1200.png",
+      "createdAt": "2026-12-22T07:58:54.492Z"
+    },
+    {
+      "id": "450a298d-23f4-4e42-95ed-479c83300644",
+      "url": "https://travel-english-app-three.vercel.app/",
+      "domain": "travel-english-app-three.vercel.app",
+      "title": "구석구석 여행영어 — 공항부터 맛집까지 실전 어학",
+      "description": "공항, 호텔, 맛집 등 해외여행 중 상황별로 바로 써먹을 수 있는 유용한 실전 여행 영어를 학습할 수 있는 웹 서비스입니다.",
+      "categoryId": "cat-learning",
+      "subCategoryId": "sub-learn-3",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "실전 여행영어",
+      "accentHex": "#3B82F6",
+      "createdAt": "2026-12-21T11:49:06.963Z"
+    },
+    {
+      "id": "eb4ca905-5758-4c06-af58-c7532ccbccb0",
+      "url": "https://ui-component-guide-eosin.vercel.app/",
+      "domain": "ui-component-guide-eosin.vercel.app",
+      "title": "Web UI Component Guide — 웹 접근성 준수 컴포넌트",
+      "description": "순수 HTML, CSS, ES6 기반으로 제작되어 한국형 웹접근성(KWCAG 2.2)을 준수하는 UI 컴포넌트 가이드 사이트입니다.",
+      "categoryId": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "subCategoryId": "c89fd8b3-345d-44ea-a698-bfef6068a8b6",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "UI Component Guide",
+      "accentHex": "#2563EB",
+      "createdAt": "2026-12-21T11:46:38.594Z"
+    },
+    {
+      "id": "2ff5340c-7e90-467e-85c4-1571e7cb8bcc",
+      "url": "https://my-vue3-component.netlify.app/",
+      "domain": "my-vue3-component.netlify.app",
+      "title": "My Vue3 Component — Vue3 컴포넌트 모음",
+      "description": "Vue 3 기반의 다양한 재사용 가능한 컴포넌트와 유용한 웹 UI 요소를 모아놓은 개발 실습용 웹사이트입니다.",
+      "categoryId": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "subCategoryId": "c89fd8b3-345d-44ea-a698-bfef6068a8b6",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Vue3 Components",
+      "accentHex": "#42B883",
+      "createdAt": "2026-12-21T11:42:04.330Z"
+    },
+    {
+      "id": "94745152-7888-49c8-9ef8-3ce8f18842df",
+      "url": "https://my-nextjs-starterkit.netlify.app/",
+      "domain": "my-nextjs-starterkit.netlify.app",
+      "title": "my-nextjs-starterkit.netlify.app",
+      "description": "Next.js + React + Tailwind CSS + shadcn/ui로 구성된\n모던 프론트엔드 개발 스타터킷",
+      "categoryId": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "subCategoryId": "c89fd8b3-345d-44ea-a698-bfef6068a8b6",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "my-nextjs-starterkit.netlify.app",
+      "accentHex": "#4F46E5",
+      "createdAt": "2026-12-21T11:38:39.657Z"
+    },
+    {
+      "id": "921a125e-503f-4616-80a0-6d0f700608e6",
+      "url": "https://mylko-portfolio.netlify.app/",
+      "domain": "mylko-portfolio.netlify.app",
+      "title": "포트폴리오 — 리액트 기반의 포트폴리오",
+      "description": "프론트엔드 개발자 MyLko의 다양한 프로젝트와 기술 스택을 소개하는 개인 포트폴리오 웹사이트입니다.",
+      "categoryId": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "subCategoryId": "94a31da9-5cf2-4c0f-a7ce-2cdcc4aec572",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "Developer Portfolio",
+      "accentHex": "#3B82F6",
+      "createdAt": "2026-12-21T11:35:46.730Z"
+    },
+    {
+      "id": "f76d23a7-846c-425f-8570-068dbb4a7a29",
+      "url": "https://mylko72.github.io/",
+      "domain": "mylko72.github.io",
+      "title": "포트폴리오— Vue3 기반 개인 포트폴리오",
+      "description": "Vue3 프레임워크로 제작한 포트폴리오 사이트",
+      "categoryId": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "subCategoryId": "94a31da9-5cf2-4c0f-a7ce-2cdcc4aec572",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "UI Components Lab",
+      "accentHex": "#3B82F6",
+      "createdAt": "2026-12-21T11:33:25.065Z"
+    },
+    {
+      "id": "548785db-3084-482a-aedd-cdc80c2ea9f9",
+      "url": "https://my-korea-trail.vercel.app/",
+      "domain": "my-korea-trail.vercel.app",
+      "title": "코리아 둘레길 기록 블로그 — 도보 여행 아카이브",
+      "description": "Notion CMS 기반으로 해파랑길, 남파랑길, 서해랑길, DMZ 평화의 길 구간의 도보 여행 기록을 공유하는 블로그입니다.",
+      "categoryId": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "subCategoryId": "c89fd8b3-345d-44ea-a698-bfef6068a8b6",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Korea Trail Walking",
+      "accentHex": "#059669",
+      "createdAt": "2026-12-21T11:28:25.606Z"
+    },
+    {
+      "id": "d1b84442-c90a-4871-8ea1-258c36454637",
+      "url": "https://mockupnest.com/",
+      "domain": "mockupnest.com",
+      "title": "MockupNest — 무료 PSD 목업 다운로드 및 온라인 편집",
+      "description": "포토샵 없이도 웹에서 간편하게 무료 PSD 목업을 편집하고 상업용 제품 목업을 생성할 수 있는 유용한 디자인 플랫폼입니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "sub-design-3",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Free PSD Mockups",
+      "accentHex": "#6366F1",
+      "ogImage": "https://cdn.mockupnest.com/wp-content/uploads/2023/09/Fallback-Image-Mockupnest.jpg",
+      "createdAt": "2026-12-21T07:56:08.726Z"
+    },
+    {
+      "id": "1d2cb1bf-6a1a-432a-afce-46c6b0b54568",
+      "url": "https://pixelbuddha.net/",
+      "domain": "pixelbuddha.net",
+      "title": "Pixelbuddha — 무료 그래픽 디자인 리소스 및 에셋",
+      "description": "전문가 커뮤니티를 위한 프리미엄 리소스와 희귀한 디자인 에셋을 공급하며 다양한 무료 자료를 공유합니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "sub-design-3",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "Free Design Resources",
+      "accentHex": "#FF5722",
+      "ogImage": "https://products.pixelbuddha.net/img-proxy/FWZqZv0AxT7j2ApHBUM4AzkcNx8u0GdahiLhuYCsmD8/rs:fill:1200:630/el:1/f:jpg/czM6Ly9wYi1wcm9kdWN0cy1tZWRpYS9wcm9kdWN0LW1lZGlhLzQyZDcxMzAxNDg3NjQ5ODliZGQyNjlkOWY3OTkzNzZhLmpwZw",
+      "createdAt": "2026-12-21T07:54:41.988Z"
+    },
+    {
+      "id": "93453b3e-3236-4c1c-b97a-6c76dbff2d27",
+      "url": "https://www.behance.net/",
+      "domain": "behance.net",
+      "title": "Behance — 크리에이티브 포트폴리오 및 디자인 쇼케이스",
+      "description": "전 세계 디자이너들의 우수한 창작물과 포트폴리오를 감상하고 영감을 얻을 수 있는 글로벌 디자인 플랫폼입니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "84ea7317-2ff8-4f92-9bda-90a8ea7b1668",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "Creative Portfolio",
+      "accentHex": "#0054FF",
+      "createdAt": "2026-12-21T07:53:43.038Z"
+    },
+    {
+      "id": "f3c230a3-461b-418a-9214-1f0c90c8beab",
+      "url": "https://alphacoders.com/",
+      "domain": "alphacoders.com",
+      "title": "Alpha Coders — 고품질 배경화면 및 이미지 에셋",
+      "description": "전 세계 사용자들이 공유하는 고해상도 배경화면과 일러스트, 사진 에셋을 제공하는 종합 이미지 플랫폼입니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "f28979fd-bfb6-44aa-8704-e69067032901",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Wallpapers & Images",
+      "accentHex": "#1A1A1A",
+      "createdAt": "2026-12-21T07:50:55.721Z"
+    },
+    {
+      "id": "26d29993-850c-4041-963c-c0a5d575ca5c",
+      "url": "https://picsum.photos/",
+      "domain": "picsum.photos",
+      "title": "Lorem Picsum — 개발 및 디자인용 무료 이미지 제공 서비스",
+      "description": "웹사이트 시안이나 테스트 목적으로 다양하게 활용할 수 있는 고품질의 무작위 임시 이미지를 간편하게 생성하고 다운로드하세요.",
+      "categoryId": "cat-design",
+      "subCategoryId": "f28979fd-bfb6-44aa-8704-e69067032901",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Placeholder Images",
+      "accentHex": "#2563EB",
+      "ogImage": "https://picsum.photos/id/237/250",
+      "createdAt": "2026-12-21T07:49:55.839Z"
+    },
+    {
+      "id": "61cd7155-ff6f-407e-9ac0-cbb8ff38de28",
+      "url": "https://coolbackgrounds.io/",
+      "domain": "coolbackgrounds.io",
+      "title": "Cool Backgrounds — 웹 배경화면 및 디자인 에셋",
+      "description": "블로그, 웹사이트, 데스크톱, 스마트폰 배경화면으로 활용하기 좋은 감각적이고 트렌디한 배경 이미지 컬렉션을 제공합니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "sub-design-3",
+      "rating": 2,
+      "isFavorite": false,
+      "thumbnailCaption": "Wallpaper Backgrounds",
+      "accentHex": "#3B82F6",
+      "ogImage": "https://coolbackgrounds.imgix.net/072ec71ae1d4dd442674d411d250f568225fa3e5-1280x720.png",
+      "createdAt": "2026-12-21T07:49:09.085Z"
+    },
+    {
+      "id": "e343f0c2-c30c-4b12-8c26-844fa519dae1",
+      "url": "https://www.allowto.com/",
+      "domain": "allowto.com",
+      "title": "ALLOWTO — AI보다 현실적인 무료 사진 다운로드",
+      "description": "AI보다 현실적인 고화질 사진을 무료로 다운로드하세요. 상업용 프로젝트에 저작권 걱정 없이 자유롭게 활용할 수 있습니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "f28979fd-bfb6-44aa-8704-e69067032901",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Free Stock Photos",
+      "accentHex": "#2563EB",
+      "ogImage": "https://www.allowto.com/og-default.png",
+      "createdAt": "2026-12-21T07:47:46.507Z"
+    },
+    {
+      "id": "b9b9e56f-2edd-49b0-a857-1c0e42314a4d",
+      "url": "https://unsplash.com/ko",
+      "domain": "unsplash.com",
+      "title": "Unsplash — 무료 고화질 스톡 이미지 및 디자인 에셋",
+      "description": "전 세계 크리에이터들이 공유하는 저작권 무료 고해상도 사진과 이미지를 검색하고 다운로드할 수 있습니다.",
+      "categoryId": "cat-design",
+      "subCategoryId": "f28979fd-bfb6-44aa-8704-e69067032901",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Free Stock Photos",
+      "accentHex": "#000000",
+      "createdAt": "2026-12-21T07:46:40.443Z"
+    },
+    {
+      "id": "9492250f-ef22-48b5-9ddc-b794fb8f8da2",
+      "url": "https://tvwiki25.site/",
+      "domain": "tvwiki25.site",
+      "title": "티비위키 — 드라마 영화 예능 다시보기 VOD OTT",
+      "description": "드라마, 영화, 예능, 미드 등 다양한 장르와 인기 명작 다시보기를 제공하는 VOD 스트리밍 플랫폼 공간입니다.",
+      "categoryId": "cat-entertainment",
+      "subCategoryId": "sub-ent-1",
+      "rating": 2,
+      "isFavorite": false,
+      "thumbnailCaption": "VOD Streaming",
+      "accentHex": "#0EA5E9",
+      "createdAt": "2026-12-21T07:43:51.244Z"
+    },
+    {
+      "id": "f9c0a4cf-1bc3-4722-a02c-ad8be9f8ef3f",
+      "url": "https://marathongo.co.kr/",
+      "domain": "marathongo.co.kr",
+      "title": "마라톤GO — 국내 및 해외 마라톤 대회 일정 정보",
+      "description": "국내와 해외의 마라톤 대회 일정, 러닝 커뮤니티, 러닝화 정보 및 계산기를 한 번에 확인할 수 있는 플랫폼입니다.",
+      "categoryId": "854ff2f4-040b-4ab2-b18a-8b90fbe8ff34",
+      "subCategoryId": "e6cd03a7-2925-404e-8311-d0d64cf1ab72",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "마라톤 대회 일정",
+      "accentHex": "#2563EB",
+      "ogImage": "https://marathongo.co.kr/thumbnail.png",
+      "createdAt": "2026-12-21T07:38:57.796Z"
+    },
+    {
+      "id": "44c66930-1e24-4930-9fed-1f3fd0a72685",
+      "url": "https://www.lookmovie2.to/",
+      "domain": "lookmovie2.to",
+      "title": "LookMovie — 최신 영화 및 TV 프로그램 무료 스트리밍",
+      "description": "최신 영화와 TV 에피소드를 고화질 1080p로 무료 감상할 수 있는 스트리밍 서비스입니다.",
+      "categoryId": "cat-entertainment",
+      "subCategoryId": "sub-ent-1",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Free Streaming",
+      "accentHex": "#E50914",
+      "createdAt": "2026-12-21T07:34:52.130Z"
+    },
+    {
+      "id": "d2d88b0e-25e5-46d7-a692-10b9c1a30ab3",
+      "url": "https://wikidocs.net/book/18092",
+      "domain": "wikidocs.net",
+      "title": "n8n 노코드 자동화 한글 가이드북",
+      "description": "코딩 없이 워크플로우 자동화를 구현하는 실무 중심 가이드북",
+      "categoryId": "cat-ai",
+      "subCategoryId": "sub-ai-3",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "Python Web Scraping",
+      "accentHex": "#3776AB",
+      "createdAt": "2026-12-21T07:33:07.170Z"
+    },
+    {
+      "id": "cfcff168-9882-4d11-b8e8-4271d3047d44",
+      "url": "https://www.gpters.org/",
+      "domain": "gpters.org",
+      "title": "지피터스 — AI 활용 사례 및 커뮤니티",
+      "description": "5만 5천 명의 회원이 함께하는 국내 최대 규모의 AI 활용 사례 공유 및 기업 AX 교육 플랫폼입니다.",
+      "categoryId": "cat-ai",
+      "subCategoryId": "8b7272fb-d798-4d6e-916c-c3f8041fdc8a",
+      "rating": 5,
+      "isFavorite": false,
+      "thumbnailCaption": "AI 커뮤니티",
+      "accentHex": "#3B82F6",
+      "ogImage": "https://www.gpters.org/og/home.png",
+      "createdAt": "2026-12-21T07:28:09.380Z"
+    },
+    {
+      "id": "ae956fc9-7d47-4dbb-8d7d-badb0f9bbb27",
+      "url": "https://www.perplexity.ai/",
+      "domain": "perplexity.ai",
+      "title": "Perplexity — AI 기반 실시간 답변 및 검색 엔진",
+      "description": "정확하고 신뢰할 수 있는 실시간 정보를 제공하는 무료 AI 기반 검색 및 답변 엔진입니다.",
+      "categoryId": "cat-ai",
+      "subCategoryId": "sub-ai-2",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "AI Answer Engine",
+      "accentHex": "#20B2AA",
+      "ogImage": "https://frontend-cdn.perplexity.ai/_agi_assets/og/perplexity-default-v1.jpg",
+      "createdAt": "2026-12-21T07:26:04.427Z"
+    },
+    {
+      "id": "9296033a-dc00-41b1-a712-f754702a4b9c",
+      "url": "https://www.deepl.com/ko/translator",
+      "domain": "deepl.com",
+      "title": "DeepL 번역기 — AI 기반 고정밀 번역 서비스",
+      "description": "세계에서 가장 정확한 AI 번역기로 텍스트와 전체 문서 파일을 즉시 번역하며 개인과 팀의 업무 효율을 높여줍니다.",
+      "categoryId": "cat-learning",
+      "subCategoryId": "sub-learn-3",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "AI Translation",
+      "accentHex": "#0F2B46",
+      "ogImage": "https://www.deepl.com/img/favicon/automatic_social_share_deepl.png",
+      "createdAt": "2026-12-21T07:23:16.846Z"
+    },
+    {
+      "id": "ba58262e-48ab-459b-ad06-62e524c20462",
+      "url": "https://www.midjourney.com/",
+      "domain": "midjourney.com",
+      "title": "Midjourney — 고품질 생성형 AI 이미지 제작",
+      "description": "텍스트 프롬프트만으로 놀라운 예술적 이미지와 그래픽을 생성해주는 세계적인 생성형 AI 플랫폼입니다.",
+      "categoryId": "cat-ai",
+      "subCategoryId": "sub-ai-2",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "AI Image Generator",
+      "accentHex": "#1E293B",
+      "createdAt": "2026-12-21T07:22:42.090Z"
+    },
+    {
+      "id": "52f2cc22-9464-45ed-ab6b-b32f2eebd5e4",
+      "url": "https://app.leonardo.ai/",
+      "domain": "app.leonardo.ai",
+      "title": "Leonardo.ai — 고품질 생성형 AI 이미지 제작",
+      "description": "다양한 스타일의 고품질 일러스트와 3D 아트를 손쉽게 생성할 수 있는 강력한 AI 이미지 제작 플랫폼입니다.",
+      "categoryId": "cat-ai",
+      "subCategoryId": "sub-ai-2",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "AI Image Generator",
+      "accentHex": "#9333EA",
+      "createdAt": "2026-12-21T07:21:20.334Z"
+    },
+    {
+      "id": "3db67c14-842c-4d7e-b393-f466c559147f",
+      "url": "https://github.com/mylko72",
+      "domain": "github.com",
+      "title": "GitHub — 코드 호스팅 및 개발자 프로필",
+      "description": "다양한 오픈소스 저장소와 소스 코드를 관리하고 개발자들과 협업할 수 있는 세계 최대의 코드 호스팅 플랫폼입니다.",
+      "categoryId": "cat-dev",
+      "subCategoryId": "sub-dev-1",
+      "rating": 5,
+      "isFavorite": true,
+      "thumbnailCaption": "Code Repository",
+      "accentHex": "#24292E",
+      "ogImage": "https://avatars.githubusercontent.com/u/8791557?v=4?s=400",
+      "createdAt": "2026-12-21T07:19:53.904Z"
+    },
+    {
+      "id": "d280433d-805f-4c4d-8d3b-b7a02f42c08f",
+      "url": "https://wrtn.ai/",
+      "domain": "wrtn.ai",
+      "title": "뤼튼 — 전 세계 최신 AI 글쓰기 및 이미지 생성 플랫폼",
+      "description": "글쓰기와 이미지 생성 등 다양한 전 세계 최신 인공지능 서비스를 무료로 경험하고 활용할 수 있는 AI 포털 플랫폼입니다.",
+      "categoryId": "cat-ai",
+      "subCategoryId": "sub-ai-2",
+      "rating": 3,
+      "isFavorite": false,
+      "thumbnailCaption": "AI Platform",
+      "accentHex": "#6366F1",
+      "ogImage": "https://fe-web-assets.static.wrtn.ai/wrtn2/og/og-image.png",
+      "createdAt": "2026-12-21T07:18:48.834Z"
+    },
+    {
+      "id": "699b0a4b-a4ea-4b71-9b9a-562cb39d50c3",
+      "url": "https://aistudio.google.com/apps",
+      "domain": "aistudio.google.com",
+      "title": "Google AI Studio — 생성형 AI 모델 프로토타이핑",
+      "description": "구글의 최신 제미나이 모델을 활용하여 빠르고 간편하게 프롬프트를 테스트하고 AI 애플리케이션을 개발할 수 있는 웹 기반 프로토타이핑 환경입니다.",
+      "categoryId": "cat-dev",
+      "subCategoryId": "862687c5-10da-4a80-a2fa-51056e1380d7",
+      "rating": 5,
+      "isFavorite": true,
+      "thumbnailCaption": "AI Development",
+      "accentHex": "#1A73E8",
+      "createdAt": "2026-12-21T07:11:46.278Z"
+    },
+    {
+      "id": "69d868f6-917e-467e-9709-6f95edf3ec61",
+      "url": "https://helloiamwoni.com/",
+      "domain": "helloiamwoni.com",
+      "title": "안녕하세요원이입니다 — 공식 쇼핑몰",
+      "description": "안원잘부의 공식 쇼핑몰로 다양한 상품과 쇼핑 서비스를 제공합니다.",
+      "categoryId": "cat-life",
+      "subCategoryId": "sub-life-2",
+      "rating": 4,
+      "isFavorite": false,
+      "thumbnailCaption": "Official Shop",
+      "accentHex": "#FF6B6B",
+      "ogImage": "https://helloiamwoni.com/web/upload/share-image-1-5db018126da8e29f04c74b4b587bcef3.png",
+      "createdAt": "2026-12-21T06:27:03.881Z"
+    },
+    {
+      "id": "046faf2f-005c-4eb8-9130-4f2262a5630c",
+      "url": "https://chatgpt.com/",
+      "domain": "chatgpt.com",
+      "title": "ChatGPT — 대화형 생성형 AI 및 생산성 도구",
+      "description": "다양한 질문에 대한 답변을 찾고 영감을 얻으며 업무 생산성을 높일 수 있는 대화형 인공지능 서비스입니다.",
+      "categoryId": "cat-ai",
+      "subCategoryId": "sub-ai-2",
+      "rating": 5,
+      "isFavorite": true,
+      "thumbnailCaption": "Conversational AI",
+      "accentHex": "#10A37F",
+      "ogImage": "https://cdn.openai.com/chatgpt/share-og.png",
+      "createdAt": "2026-12-20T13:52:30.589Z"
+    }
+  ],
+  "bookmarkai_user_categories_be254ab0-2945-449c-80f3-395ce5b60105": [
+    {
+      "id": "cat-dev",
+      "name": "개발",
+      "color": "#6366F1",
+      "description": "웹 개발, 오픈소스, 클라우드 인프라 및 API 문서",
+      "subCategories": [
+        {
+          "id": "sub-dev-1",
+          "name": "코드 호스팅"
+        },
+        {
+          "id": "sub-dev-2",
+          "name": "프론트엔드"
+        },
+        {
+          "id": "sub-dev-3",
+          "name": "클라우드·인프라"
+        },
+        {
+          "id": "862687c5-10da-4a80-a2fa-51056e1380d7",
+          "name": "Ai 개발"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-design",
+      "name": "디자인",
+      "color": "#8B5CF6",
+      "description": "UI/UX 디자인 시스템, 프로토타이핑 및 타이포그래피",
+      "subCategories": [
+        {
+          "id": "sub-design-1",
+          "name": "UI/UX 시스템"
+        },
+        {
+          "id": "sub-design-2",
+          "name": "프로토타이핑"
+        },
+        {
+          "id": "sub-design-3",
+          "name": "아이콘·에셋"
+        },
+        {
+          "id": "f28979fd-bfb6-44aa-8704-e69067032901",
+          "name": "사진·일러스트레이터"
+        },
+        {
+          "id": "84ea7317-2ff8-4f92-9bda-90a8ea7b1668",
+          "name": "포트폴리오·플랫폼"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-ai",
+      "name": "AI·생산성",
+      "color": "#10B981",
+      "description": "생성형 AI 도구, 자동화 워크플로우 및 생산성 앱",
+      "subCategories": [
+        {
+          "id": "sub-ai-1",
+          "name": "워크플로우"
+        },
+        {
+          "id": "sub-ai-2",
+          "name": "생성형 AI"
+        },
+        {
+          "id": "sub-ai-3",
+          "name": "문서·노트"
+        },
+        {
+          "id": "bec76313-f2e8-4095-b1a3-1a3e566b43f8",
+          "name": "커뮤니"
+        },
+        {
+          "id": "8b7272fb-d798-4d6e-916c-c3f8041fdc8a",
+          "name": "커뮤니티"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-business",
+      "name": "비즈니스·마케팅",
+      "color": "#F97316",
+      "description": "그로스 마케팅, 스타트업 인사이트 및 SaaS 전략",
+      "subCategories": [
+        {
+          "id": "sub-biz-1",
+          "name": "그로스·분석"
+        },
+        {
+          "id": "sub-biz-2",
+          "name": "SaaS 전략"
+        },
+        {
+          "id": "sub-biz-3",
+          "name": "브랜딩"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-pm",
+      "name": "기획·PM",
+      "color": "#06B6D4",
+      "description": "프로덕트 로드맵, 사용자 리서치 및 서비스 기획",
+      "subCategories": [
+        {
+          "id": "sub-pm-1",
+          "name": "이슈·로드맵"
+        },
+        {
+          "id": "sub-pm-2",
+          "name": "UX 리서치"
+        },
+        {
+          "id": "sub-pm-3",
+          "name": "데이터 지표"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-learning",
+      "name": "학습·어학",
+      "color": "#F59E0B",
+      "description": "온라인 강의, 아티클 아카이브 및 외국어 학습",
+      "subCategories": [
+        {
+          "id": "sub-learn-1",
+          "name": "강의·튜토리얼"
+        },
+        {
+          "id": "sub-learn-2",
+          "name": "기술 아티클"
+        },
+        {
+          "id": "sub-learn-3",
+          "name": "어학·번역"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-career",
+      "name": "커리어·자기계발",
+      "color": "#EC4899",
+      "description": "이직 준비, 포트폴리오 및 커리어 성장 기록",
+      "subCategories": [
+        {
+          "id": "sub-career-1",
+          "name": "포트폴리오"
+        },
+        {
+          "id": "sub-career-2",
+          "name": "채용·네트워킹"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-finance",
+      "name": "재테크·경제",
+      "color": "#22C55E",
+      "description": "글로벌 경제 동향, 투자 리서치 및 자산 관리",
+      "subCategories": [
+        {
+          "id": "sub-fin-1",
+          "name": "시장 리포트"
+        },
+        {
+          "id": "sub-fin-2",
+          "name": "자산 관리"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-life",
+      "name": "라이프·쇼핑",
+      "color": "#64748B",
+      "description": "데스크 셋업, 위시리스트 및 라이프스타일 큐레이션",
+      "subCategories": [
+        {
+          "id": "sub-life-1",
+          "name": "데스크 셋업"
+        },
+        {
+          "id": "sub-life-2",
+          "name": "위시리스트"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-entertainment",
+      "name": "엔터테인먼트",
+      "color": "#F43F5E",
+      "description": "미디어, 음악, 영상 및 취미 아카이브",
+      "subCategories": [
+        {
+          "id": "sub-ent-1",
+          "name": "영상·스트리밍"
+        },
+        {
+          "id": "sub-ent-2",
+          "name": "음악·취미"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "854ff2f4-040b-4ab2-b18a-8b90fbe8ff34",
+      "name": "운동·레포츠",
+      "color": "#635BFF",
+      "description": "운동·레포츠 관련 스마트 북마크",
+      "subCategories": [
+        {
+          "id": "7ac90bb1-9dae-4fad-8455-2b65ce919d70",
+          "name": "일반"
+        },
+        {
+          "id": "e6cd03a7-2925-404e-8311-d0d64cf1ab72",
+          "name": "러닝"
+        }
+      ],
+      "isDefault": false
+    },
+    {
+      "id": "b3b85f50-030e-49f4-9bd8-e02b6315f7a6",
+      "name": "My Works",
+      "color": "#8B5CF6",
+      "description": "개인 포트폴리오 및 작업물, 저장소 등",
+      "subCategories": [
+        {
+          "id": "a3a82ea9-7480-4d7e-b660-d97005a0bfac",
+          "name": "일반"
+        },
+        {
+          "id": "c89fd8b3-345d-44ea-a698-bfef6068a8b6",
+          "name": "웹/앱"
+        },
+        {
+          "id": "94a31da9-5cf2-4c0f-a7ce-2cdcc4aec572",
+          "name": "포트폴리오"
+        }
+      ],
+      "isDefault": false
+    }
+  ],
+  "bookmarkai_v1_categories": [
+    {
+      "id": "cat-dev",
+      "name": "개발",
+      "color": "#6366F1",
+      "description": "웹 개발, 오픈소스, 클라우드 인프라 및 API 문서",
+      "subCategories": [
+        {
+          "id": "sub-dev-1",
+          "name": "코드 호스팅"
+        },
+        {
+          "id": "sub-dev-2",
+          "name": "프론트엔드"
+        },
+        {
+          "id": "sub-dev-3",
+          "name": "클라우드·인프라"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-design",
+      "name": "디자인",
+      "color": "#8B5CF6",
+      "description": "UI/UX 디자인 시스템, 프로토타이핑 및 타이포그래피",
+      "subCategories": [
+        {
+          "id": "sub-design-1",
+          "name": "UI/UX 시스템"
+        },
+        {
+          "id": "sub-design-2",
+          "name": "프로토타이핑"
+        },
+        {
+          "id": "sub-design-3",
+          "name": "아이콘·에셋"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-ai",
+      "name": "AI·생산성",
+      "color": "#10B981",
+      "description": "생성형 AI 도구, 자동화 워크플로우 및 생산성 앱",
+      "subCategories": [
+        {
+          "id": "sub-ai-1",
+          "name": "워크플로우"
+        },
+        {
+          "id": "sub-ai-2",
+          "name": "생성형 AI"
+        },
+        {
+          "id": "sub-ai-3",
+          "name": "문서·노트"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-business",
+      "name": "비즈니스·마케팅",
+      "color": "#F97316",
+      "description": "그로스 마케팅, 스타트업 인사이트 및 SaaS 전략",
+      "subCategories": [
+        {
+          "id": "sub-biz-1",
+          "name": "그로스·분석"
+        },
+        {
+          "id": "sub-biz-2",
+          "name": "SaaS 전략"
+        },
+        {
+          "id": "sub-biz-3",
+          "name": "브랜딩"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-pm",
+      "name": "기획·PM",
+      "color": "#06B6D4",
+      "description": "프로덕트 로드맵, 사용자 리서치 및 서비스 기획",
+      "subCategories": [
+        {
+          "id": "sub-pm-1",
+          "name": "이슈·로드맵"
+        },
+        {
+          "id": "sub-pm-2",
+          "name": "UX 리서치"
+        },
+        {
+          "id": "sub-pm-3",
+          "name": "데이터 지표"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-learning",
+      "name": "학습·어학",
+      "color": "#F59E0B",
+      "description": "온라인 강의, 아티클 아카이브 및 외국어 학습",
+      "subCategories": [
+        {
+          "id": "sub-learn-1",
+          "name": "강의·튜토리얼"
+        },
+        {
+          "id": "sub-learn-2",
+          "name": "기술 아티클"
+        },
+        {
+          "id": "sub-learn-3",
+          "name": "어학·번역"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-career",
+      "name": "커리어·자기계발",
+      "color": "#EC4899",
+      "description": "이직 준비, 포트폴리오 및 커리어 성장 기록",
+      "subCategories": [
+        {
+          "id": "sub-career-1",
+          "name": "포트폴리오"
+        },
+        {
+          "id": "sub-career-2",
+          "name": "채용·네트워킹"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-finance",
+      "name": "재테크·경제",
+      "color": "#22C55E",
+      "description": "글로벌 경제 동향, 투자 리서치 및 자산 관리",
+      "subCategories": [
+        {
+          "id": "sub-fin-1",
+          "name": "시장 리포트"
+        },
+        {
+          "id": "sub-fin-2",
+          "name": "자산 관리"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-life",
+      "name": "라이프·쇼핑",
+      "color": "#64748B",
+      "description": "데스크 셋업, 위시리스트 및 라이프스타일 큐레이션",
+      "subCategories": [
+        {
+          "id": "sub-life-1",
+          "name": "데스크 셋업"
+        },
+        {
+          "id": "sub-life-2",
+          "name": "위시리스트"
+        }
+      ],
+      "isDefault": true
+    },
+    {
+      "id": "cat-entertainment",
+      "name": "엔터테인먼트",
+      "color": "#F43F5E",
+      "description": "미디어, 음악, 영상 및 취미 아카이브",
+      "subCategories": [
+        {
+          "id": "sub-ent-1",
+          "name": "영상·스트리밍"
+        },
+        {
+          "id": "sub-ent-2",
+          "name": "음악·취미"
+        }
+      ],
+      "isDefault": true
+    }
+  ],
+  "bookmarkai_v1_user": {
+    "name": "게스트",
+    "initial": "게",
+    "email": "",
+    "provider": "guest",
+    "isLoggedIn": false
+  }
+}
