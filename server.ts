@@ -17,7 +17,9 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { "User-Agent": "aistudio-build" } },
 });
 
-const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const rawModel = process.env.GEMINI_MODEL;
+const MODEL_NAME = !rawModel || rawModel.includes("2.5") || rawModel.includes("1.5") || rawModel.includes("1.0") ? DEFAULT_MODEL : rawModel;
 
 interface PageMetadata {
   title?: string;

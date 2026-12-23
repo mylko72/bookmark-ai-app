@@ -135,7 +135,9 @@ export default async function handler(req: any, res: any) {
     const domain = parsedUrl.hostname.replace(/^www\./, "");
     const meta = await fetchPageMetadata(parsedUrl);
     const ai = new GoogleGenAI({ apiKey });
-    const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    const rawModel = process.env.GEMINI_MODEL;
+    const modelName = !rawModel || rawModel.includes("2.5") || rawModel.includes("1.5") || rawModel.includes("1.0") ? DEFAULT_MODEL : rawModel;
 
     const categoryGuide = categories.map((c: any) => c.subCategories?.length ? `- ${c.name}: [${c.subCategories.join(', ')}]` : `- ${c.name}`).join('\n');
     const allowedCategories = categories.map((c: any) => c.name);
