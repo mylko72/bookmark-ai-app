@@ -85,7 +85,7 @@ function loadUserFromStorage(): UserProfile {
   }
 }
 
-const bookmarks = ref<Bookmark[]>(loadBookmarksFromStorage());
+const bookmarks = ref<Bookmark[]>([]);
 const categories = ref<Category[]>(loadCategoriesFromStorage());
 const user = ref<UserProfile>(loadUserFromStorage());
 
@@ -299,7 +299,7 @@ watch(
       void fetchSupabaseData(newAuth.id);
     } else {
       lastSyncedUserId = null;
-      bookmarks.value = loadBookmarksFromStorage();
+      bookmarks.value = [];
       categories.value = loadCategoriesFromStorage();
     }
   },
