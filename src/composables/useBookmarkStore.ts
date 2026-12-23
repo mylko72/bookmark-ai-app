@@ -881,18 +881,39 @@ export function useBookmarkStore() {
       let importedCategories: Array<any> = [];
 
       if (Array.isArray(parsed)) {
-        if (parsed.some((item) => item.url)) {
-          importedBookmarks = parsed;
-        } else if (parsed.some((item) => item.subCategories || item.name)) {
+        const hasCategories = parsed.some((item) => item && (Array.isArray(item.subCategories) || Array.isArray(item.sub_categories)));
+        const hasBookmarks = parsed.some((item) => item && (item.url || item.link || item.domain || item.title));
+        if (hasCategories && !hasBookmarks) {
           importedCategories = parsed;
+        } else {
+          importedBookmarks = parsed;
         }
       } else if (parsed && typeof parsed === 'object') {
-        importedBookmarks = parsed.bookmarks || parsed.bookmarkai_v1_bookmarks || [];
-        importedCategories = parsed.categories || parsed.bookmarkai_v1_categories || [];
+        importedBookmarks = parsed.bookmarks || parsed.bookmarkai_v1_bookmarks || parsed.bookmarkList || parsed.items || parsed.data || [];
+        importedCategories = parsed.categories || parsed.bookmarkai_v1_categories || parsed.categoryList || [];
+
+        if (importedBookmarks.length === 0 && importedCategories.length === 0) {
+          for (const key of Object.keys(parsed)) {
+            const val = parsed[key];
+            if (Array.isArray(val) && val.length > 0) {
+              const lowerKey = key.toLowerCase();
+              if (lowerKey.includes('cat') || lowerKey.includes('카테고리')) {
+                importedCategories = val;
+              } else {
+                importedBookmarks = val;
+              }
+            }
+          }
+        }
+      }
+
+      // Fallback: if still empty and parsed has properties or is an array-like object
+      if (importedBookmarks.length === 0 && Array.isArray(parsed)) {
+        importedBookmarks = parsed;
       }
 
       if (importedBookmarks.length === 0 && importedCategories.length === 0) {
-        syncError.value = '가져올 북마크 또는 카테고리 데이터가 없습니다.';
+        syncError.value = '가져올 북마크 또는 카테고리 데이터가 없습니다. (유효하지 않은 JSON 구조)';
         return null;
       }
 
@@ -1013,7 +1034,15 @@ export function useBookmarkStore() {
       const newBookmarkRowsToInsert: any[] = [];
 
       for (const bm of importedBookmarks) {
-        const urlStr = (bm.url || '').trim();
+        if (!bm || typeof bm !== 'object') {
+          skippedCount++;
+          continue;
+        }
+        const rawUrl = bm.url || bm.link || bm.href || bm.uri || '';
+        let urlStr = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+        if (!urlStr && bm.domain) {
+          urlStr = `https://${String(bm.domain).trim()}`;
+        }
         if (!urlStr) {
           skippedCount++;
           continue;
