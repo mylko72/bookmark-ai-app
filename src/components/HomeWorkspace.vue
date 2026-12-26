@@ -389,10 +389,10 @@ function clearCurrentInput() {
       <div v-if="favoriteBookmarks.length > 3" class="mt-3.5 flex justify-center">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+          class="inline-flex items-center gap-1 text-xs font-medium text-[#3B66F5] hover:text-indigo-700 hover:underline transition-colors cursor-pointer"
           @click="showAllFavorites = !showAllFavorites"
         >
-          <span>{{ showAllFavorites ? '접기' : `더보기 (${favoriteBookmarks.length - 3}개 더보기)` }}</span>
+          <span>{{ showAllFavorites ? '접기' : '더보기' }}</span>
           <ChevronDown :class="['h-3.5 w-3.5 transition-transform', showAllFavorites ? 'rotate-180' : '']" />
         </button>
       </div>
