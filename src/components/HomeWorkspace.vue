@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import {
   AlertCircle,
+  ChevronDown,
   ExternalLink,
   Link2,
   Loader2,
@@ -44,7 +45,10 @@ const {
 const { user: authUser } = useAuth();
 const urlInput = ref('');
 
-const displayedFavorites = computed(() => favoriteBookmarks.value.slice(0, 3));
+const showAllFavorites = ref(false);
+const displayedFavorites = computed(() =>
+  showAllFavorites.value ? favoriteBookmarks.value : favoriteBookmarks.value.slice(0, 3)
+);
 
 function handleSubmit() {
   if (inputMode.value === 'search') {
@@ -379,6 +383,17 @@ function clearCurrentInput() {
               <span class="truncate text-slate-400">{{ bm.domain }}</span>
             </div>
           </div>
+        </button>
+      </div>
+
+      <div v-if="favoriteBookmarks.length > 3" class="mt-3.5 flex justify-center">
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+          @click="showAllFavorites = !showAllFavorites"
+        >
+          <span>{{ showAllFavorites ? '접기' : `더보기 (${favoriteBookmarks.length - 3}개 더보기)` }}</span>
+          <ChevronDown :class="['h-3.5 w-3.5 transition-transform', showAllFavorites ? 'rotate-180' : '']" />
         </button>
       </div>
 
