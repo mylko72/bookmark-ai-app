@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Link2,
   Loader2,
+  Pencil,
   Pin,
   Plus,
   Search,
@@ -239,12 +240,13 @@ function clearCurrentInput() {
       </div>
 
       <div v-if="homeSearchResults.length > 0" class="divide-y divide-slate-100">
-        <button
+        <a
           v-for="bm in homeSearchResults.slice(0, 5)"
           :key="bm.id"
-          type="button"
-          class="flex w-full items-center gap-3 py-2.5 text-left hover:bg-slate-50/80 rounded-lg px-2 transition-colors cursor-pointer"
-          @click="emit('selectBookmark', bm)"
+          :href="bm.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group relative flex w-full items-center gap-3 py-2.5 text-left hover:bg-slate-50/80 rounded-lg px-2 transition-colors cursor-pointer"
         >
           <BrandMark :domain="bm.domain" :accent-hex="bm.accentHex" size="sm" />
           <div class="min-w-0 flex-1">
@@ -252,7 +254,15 @@ function clearCurrentInput() {
             <p class="truncate text-xs text-slate-500">{{ bm.description }}</p>
           </div>
           <span class="font-mono-tabular text-[11px] text-slate-400 shrink-0">{{ bm.domain }}</span>
-        </button>
+          <button
+            type="button"
+            aria-label="북마크 편집"
+            class="ml-2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
+            @click.stop.prevent="emit('selectBookmark', bm)"
+          >
+            <Pencil class="h-3.5 w-3.5" />
+          </button>
+        </a>
       </div>
 
       <p v-else class="py-4 text-center text-xs text-slate-500">
@@ -361,12 +371,13 @@ function clearCurrentInput() {
       </div>
 
       <div v-if="displayedFavorites.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <button
+        <a
           v-for="bm in displayedFavorites"
           :key="bm.id"
-          type="button"
-          class="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5 text-left transition-all duration-150 hover:border-slate-300 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 cursor-pointer"
-          @click="emit('selectBookmark', bm)"
+          :href="bm.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group relative flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5 text-left transition-all duration-150 hover:border-slate-300 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 cursor-pointer"
         >
           <BrandMark :domain="bm.domain" :accent-hex="bm.accentHex" size="md" />
           <div class="min-w-0 flex-1">
@@ -383,7 +394,15 @@ function clearCurrentInput() {
               <span class="truncate text-slate-400">{{ bm.domain }}</span>
             </div>
           </div>
-        </button>
+          <button
+            type="button"
+            aria-label="북마크 편집"
+            class="absolute top-2 right-2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
+            @click.stop.prevent="emit('selectBookmark', bm)"
+          >
+            <Pencil class="h-3.5 w-3.5" />
+          </button>
+        </a>
       </div>
 
       <div v-if="favoriteBookmarks.length > 3" class="mt-3.5 flex justify-center">
